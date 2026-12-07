@@ -1,20 +1,20 @@
 # Panel de salud de proyectos
 
-Última actualización automática: **2026-11-30**. Este informe consulta metadatos públicos de GitHub; no sustituye una revisión de código, una auditoría de seguridad ni la ejecución local de todas las pruebas.
+Última actualización automática: **2026-12-07**. Este informe consulta metadatos públicos de GitHub; no sustituye una revisión de código, una auditoría de seguridad ni la ejecución local de todas las pruebas.
 
 ## Resumen
 
 | Repositorio | README | Licencia detectada | package.json | Script de prueba/comprobación | Workflows | Último resultado de Actions | Última actividad (push) |
 |---|---:|---:|---:|---:|---:|---|---|
-| [AMILCAR-AI](https://github.com/AmilcarGit/AMILCAR-AI) | Sí | Sí | Sí | Sí | 3 | [Correcto](https://github.com/AmilcarGit/AMILCAR-AI/actions/runs/45761334410) | 2026-11-06 |
-| [AmilcarTools](https://github.com/AmilcarGit/AmilcarTools) | Sí | Sí | No | No aplica | 3 | [Revisar: failure](https://github.com/AmilcarGit/AmilcarTools/actions/runs/45756039227) | 2026-10-29 |
-| [YuiBot-MD](https://github.com/AmilcarGit/YuiBot-MD) | Sí | Sí | Sí | Sí | 0 | [Sin ejecución registrada](https://github.com/AmilcarGit/YuiBot-MD/actions) | 2026-11-30 |
-| [S7-Bot-OFC](https://github.com/AmilcarGit/S7-Bot-OFC) | Sí | Sí | Sí | No | 2 | [Correcto](https://github.com/AmilcarGit/S7-Bot-OFC/actions/runs/45870210115) | 2026-10-22 |
-| [BaseBot](https://github.com/AmilcarGit/BaseBot) | Sí | Sí | Sí | Sí | 2 | [Correcto](https://github.com/AmilcarGit/BaseBot/actions/runs/45762489672) | 2026-11-19 |
-| [YuiBoost](https://github.com/AmilcarGit/YuiBoost) | Sí | Sí | No | No aplica | 2 | [Correcto](https://github.com/AmilcarGit/YuiBoost/actions/runs/45424979357) | 2026-10-30 |
-| [FamilyBot-MD1](https://github.com/AmilcarGit/FamilyBot-MD1) | Sí | Sí | Sí | No | 2 | [Correcto](https://github.com/AmilcarGit/FamilyBot-MD1/actions/runs/45798176130) | 2026-11-12 |
-| [TheEly-MD](https://github.com/AmilcarGit/TheEly-MD) | Sí | Sí | Sí | No | 2 | [Correcto](https://github.com/AmilcarGit/TheEly-MD/actions/runs/45833656065) | 2026-10-22 |
-| [yuianon](https://github.com/AmilcarGit/yuianon) | Sí | Sí | Sí | No | 2 | [Correcto](https://github.com/AmilcarGit/yuianon/actions/runs/45766767880) | 2026-10-29 |
+| [AMILCAR-AI](https://github.com/AmilcarGit/AMILCAR-AI) | Sí | Sí | Sí | Sí | 3 | [Correcto](https://github.com/AmilcarGit/AMILCAR-AI/actions/runs/47042394122) | 2026-12-03 |
+| [AmilcarTools](https://github.com/AmilcarGit/AmilcarTools) | Sí | Sí | No | No aplica | 3 | [Correcto](https://github.com/AmilcarGit/AmilcarTools/actions/runs/47036227236) | 2026-10-29 |
+| [YuiBot-MD](https://github.com/AmilcarGit/YuiBot-MD) | Sí | Sí | Sí | Sí | 0 | [Sin ejecución registrada](https://github.com/AmilcarGit/YuiBot-MD/actions) | 2026-12-05 |
+| [S7-Bot-OFC](https://github.com/AmilcarGit/S7-Bot-OFC) | Sí | Sí | Sí | No | 2 | [Correcto](https://github.com/AmilcarGit/S7-Bot-OFC/actions/runs/47165977265) | 2026-12-03 |
+| [BaseBot](https://github.com/AmilcarGit/BaseBot) | Sí | Sí | Sí | Sí | 2 | [Correcto](https://github.com/AmilcarGit/BaseBot/actions/runs/47043747121) | 2026-12-03 |
+| [YuiBoost](https://github.com/AmilcarGit/YuiBoost) | Sí | Sí | No | No aplica | 2 | [Correcto](https://github.com/AmilcarGit/YuiBoost/actions/runs/46684852073) | 2026-10-30 |
+| [FamilyBot-MD1](https://github.com/AmilcarGit/FamilyBot-MD1) | Sí | Sí | Sí | No | 2 | [Correcto](https://github.com/AmilcarGit/FamilyBot-MD1/actions/runs/47082844389) | 2026-12-03 |
+| [TheEly-MD](https://github.com/AmilcarGit/TheEly-MD) | Sí | Sí | Sí | No | 2 | [Correcto](https://github.com/AmilcarGit/TheEly-MD/actions/runs/47120758024) | 2026-12-03 |
+| [yuianon](https://github.com/AmilcarGit/yuianon) | Sí | Sí | Sí | No | 2 | [Correcto](https://github.com/AmilcarGit/yuianon/actions/runs/47048654945) | 2026-12-03 |
 
 ## Cómo interpretar este panel
 
