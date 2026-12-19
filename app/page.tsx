@@ -62,7 +62,7 @@ export default function Home() {
         poster="https://files.catbox.moe/kfdaqd.jpg"
         aria-hidden="true"
       >
-        <source src="https://files.catbox.moe/ghwouv.mp4" type="video/mp4" />
+        <source src="https://files.catbox.moe/11d4v6.mp4" type="video/mp4" />
       </video>
       {lightning && (
         <video
