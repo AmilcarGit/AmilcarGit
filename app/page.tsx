@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import SiteVisitCounter from "@/components/SiteVisitCounter";
 import AnimatedClock from "@/components/AnimatedClock";
+import WelcomeNews from "@/components/WelcomeNews";
 import { playTrack } from "@/lib/audio";
 
 export default function Home() {
@@ -126,6 +127,8 @@ export default function Home() {
           </button>
         </div>
       </section>
+
+      <WelcomeNews />
 
       <footer className="welcome-footer">
         <span>AMILCARGIT <i>©</i> 2026</span>
