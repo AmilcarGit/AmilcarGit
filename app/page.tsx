@@ -6,12 +6,24 @@ import { useRouter } from "next/navigation";
 export default function Home() {
   const router = useRouter();
   const eyesVideoRef = useRef<HTMLVideoElement>(null);
+  const welcomeAudioRef = useRef<HTMLAudioElement>(null);
+  const eyesAudioRef = useRef<HTMLAudioElement>(null);
   const [showEyes, setShowEyes] = useState(false);
 
   const finishEntrance = () => {
+    if (eyesAudioRef.current) {
+      eyesAudioRef.current.pause();
+      eyesAudioRef.current.currentTime = 0;
+    }
     setShowEyes(false);
     router.push("/inicio");
   };
+
+  useEffect(() => {
+    welcomeAudioRef.current?.play().catch(() => {
+      // Algunos navegadores bloquean el audio automático hasta una interacción.
+    });
+  }, []);
 
   useEffect(() => {
     if (!showEyes) return;
@@ -21,10 +33,15 @@ export default function Home() {
 
   const playEntrance = async () => {
     if (showEyes) return;
+    if (welcomeAudioRef.current) {
+      welcomeAudioRef.current.pause();
+      welcomeAudioRef.current.currentTime = 0;
+    }
     setShowEyes(true);
     requestAnimationFrame(async () => {
       try {
         await eyesVideoRef.current?.play();
+        await eyesAudioRef.current?.play();
       } catch {
         finishEntrance();
       }
@@ -33,6 +50,19 @@ export default function Home() {
 
   return (
     <main className="welcome-page">
+      <audio
+        ref={welcomeAudioRef}
+        src="https://www.image2url.com/r2/default/audio/1797692498517-13a7ddad-04dd-49de-87bc-779bedf828b0.mp3"
+        autoPlay
+        loop
+        preload="auto"
+      />
+      <audio
+        ref={eyesAudioRef}
+        src="https://www.image2url.com/r2/default/audio/1797692745287-5e1da890-42e5-441f-86cd-470c428841f6.mp3"
+        loop
+        preload="auto"
+      />
       <video
         className="welcome-video"
         autoPlay
