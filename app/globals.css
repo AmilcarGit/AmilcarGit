@@ -174,3 +174,11 @@ button,a{-webkit-tap-highlight-color:transparent}
 @keyframes install-symbol-float{0%,100%{transform:translateY(0);box-shadow:0 0 25px #8be8ed20}50%{transform:translateY(-4px);box-shadow:0 0 38px #8be8ed40}}
 @media(max-width:420px){.install-prompt-content{padding:18px 18px 17px}.install-prompt-symbol{width:51px;height:51px;margin:16px 0 13px}.install-prompt-description{font-size:11px}.install-prompt-actions{gap:8px}.install-prompt-primary{padding-inline:12px;font-size:8px}.install-prompt-later{padding-inline:10px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.install-prompt-layer,.install-prompt-card,.install-prompt-chip i,.install-prompt-symbol{animation:none!important}}
+.update-notice{position:fixed;z-index:90;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:14px;width:min(440px,calc(100% - 24px));padding:14px 16px;border:1px solid #9beeff78;border-radius:16px;background:#07111ff2;box-shadow:0 18px 60px #000a,0 0 40px #64dfff20;backdrop-filter:blur(10px);color:#eaf7fb}
+.update-notice p{display:flex;flex-direction:column;gap:3px;margin:0;font-size:12px;line-height:1.5}
+.update-notice strong{font:600 10px 'DM Mono',monospace;letter-spacing:.12em;color:#9cf5ff}
+.update-notice span{color:#b8c5d2}
+.update-notice-actions{display:flex;flex-shrink:0;gap:8px}
+.update-notice-primary,.update-notice-later{min-height:40px;padding:0 12px;border-radius:10px;font:600 9px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
+.update-notice-primary{border:1px solid #8be8edb0;background:linear-gradient(100deg,#75e6ee2b,#b8a6ff2b);color:#f1fdff}
+.update-notice-later{border:1px solid #ffffff28;background:#ffffff08;color:#b8c5d2}

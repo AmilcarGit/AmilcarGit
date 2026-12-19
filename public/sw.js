@@ -6,13 +6,14 @@
  * - Video y audio externos: se guardan completos y se sirven con soporte de Range.
  * - /api/* nunca se intercepta.
  */
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL_CACHE = `amilcargit-shell-${VERSION}`;
 const MEDIA_CACHE = `amilcargit-media-${VERSION}`;
 
 const CORE = ["/", "/inicio", "/offline.html", "/icon.svg", "/manifest.webmanifest"];
 const EXTERNAL_HOSTS = ["files.catbox.moe", "www.image2url.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 const MEDIA_EXT = /\.(mp4|webm|mp3|m4a|ogg|wav)(\?|$)/i;
+const AUDIO_EXT = /\.(mp3|m4a|ogg|wav)$/i;
 const MAX_MEDIA_BYTES = 40 * 1024 * 1024;
 const MAX_STATIC_ENTRIES = 150;
 const NAVIGATION_TIMEOUT_MS = 5000;
@@ -56,6 +57,8 @@ self.addEventListener("message", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
+  // Las comprobaciones de versión (cache: "no-store") deben llegar siempre a la red.
+  if (request.cache === "no-store" || request.cache === "reload") return;
 
   const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;
@@ -163,7 +166,8 @@ async function handleMedia(event, request) {
   const cached = await cache.match(request.url);
   if (cached) {
     const range = request.headers.get("range");
-    return range ? rangeResponse(cached, range) : cached;
+    // Una respuesta opaca (guardada sin CORS) no se puede recortar: se entrega completa.
+    return range && cached.type !== "opaque" ? rangeResponse(cached, range) : cached;
   }
   event.waitUntil(storeMedia(request.url));
   try {
@@ -173,35 +177,53 @@ async function handleMedia(event, request) {
   }
 }
 
-// Guarda el archivo completo. Requiere que el servidor permita CORS; si no, simplemente no se guarda.
+// Guarda el archivo completo. Primero con CORS (permite recortar por Range, sirve para video y audio).
+// Si el servidor no permite CORS, los audios se guardan como respuesta opaca, que el reproductor puede usar completa.
 async function storeMedia(url) {
   if (inflightMedia.has(url)) return;
   inflightMedia.add(url);
   try {
     const cache = await caches.open(MEDIA_CACHE);
     if (await cache.match(url)) return;
-    const response = await fetch(url, { mode: "cors" });
-    if (response.status !== 200) return;
-    const declared = Number(response.headers.get("content-length") || 0);
-    if (declared > MAX_MEDIA_BYTES) return;
-    const blob = await response.blob();
-    if (blob.size === 0 || blob.size > MAX_MEDIA_BYTES) return;
-    await cache.put(
-      url,
-      new Response(blob, {
-        status: 200,
-        headers: {
-          "Content-Type": response.headers.get("content-type") || blob.type || "application/octet-stream",
-          "Content-Length": String(blob.size),
-          "Accept-Ranges": "bytes",
-        },
-      })
-    );
+    if (await storeWithCors(cache, url)) return;
+    if (AUDIO_EXT.test(new URL(url).pathname)) await storeOpaque(cache, url);
   } catch {
-    // Sin CORS o sin red: no se puede guardar, no es un error.
+    // Sin red: no se puede guardar, no es un error.
   } finally {
     inflightMedia.delete(url);
   }
+}
+
+// true si el archivo quedó guardado o se descartó a propósito (muy grande); false si CORS falló.
+async function storeWithCors(cache, url) {
+  let response;
+  try {
+    response = await fetch(url, { mode: "cors" });
+  } catch {
+    return false;
+  }
+  if (response.status !== 200) return true;
+  const declared = Number(response.headers.get("content-length") || 0);
+  if (declared > MAX_MEDIA_BYTES) return true;
+  const blob = await response.blob();
+  if (blob.size === 0 || blob.size > MAX_MEDIA_BYTES) return true;
+  await cache.put(
+    url,
+    new Response(blob, {
+      status: 200,
+      headers: {
+        "Content-Type": response.headers.get("content-type") || blob.type || "application/octet-stream",
+        "Content-Length": String(blob.size),
+        "Accept-Ranges": "bytes",
+      },
+    })
+  );
+  return true;
+}
+
+async function storeOpaque(cache, url) {
+  const response = await fetch(url, { mode: "no-cors" });
+  if (response.type === "opaque") await cache.put(url, response);
 }
 
 async function rangeResponse(response, header) {
