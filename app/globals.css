@@ -49,3 +49,24 @@ button,a{-webkit-tap-highlight-color:transparent}
 @media(max-width:760px){.welcome-page{padding:22px 20px 18px}.welcome-content{grid-template-columns:1fr;gap:26px;padding:38px 0 42px;text-align:center}.welcome-photo-wrap{width:min(64vw,275px);max-height:310px}.welcome-copy{margin:auto}.welcome-eyebrow{margin-bottom:17px}.welcome-copy h1{font-size:clamp(45px,11vw,68px)}.welcome-description{margin:17px 0 23px}.welcome-cta{margin:auto}.welcome-location{font-size:8px;letter-spacing:.08em}.welcome-footer{gap:10px;font-size:8px}.welcome-footer-center{display:none}}
 @media(max-width:390px){.welcome-page{padding-inline:16px}.welcome-brand{font-size:10px}.welcome-brand-mark{width:33px;height:33px}.welcome-content{gap:20px;padding-block:28px}.welcome-photo-wrap{width:min(60vw,225px)}.welcome-copy h1{font-size:45px}.welcome-footer{letter-spacing:.08em}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* Electric welcome effects */
+.lightning-video{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;opacity:.19;mix-blend-mode:screen;pointer-events:none;filter:saturate(1.35) contrast(1.12)}
+.lightning-title{animation:title-arrive 1s .16s both}
+.lightning-title span{display:inline-block;position:relative;color:#c5fbff;background:linear-gradient(105deg,#8be8ed 5%,#fff 28%,#9deeff 48%,#c0aaff 72%,#8be8ed 94%);background-size:220% auto;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:letter-current 4.5s linear infinite,letter-pulse 2.8s ease-in-out infinite;filter:drop-shadow(0 0 16px #8be8ed65)}
+.lightning-title b{display:inline-block;animation:bolt-flicker 2.2s steps(1,end) infinite;text-shadow:0 0 18px #b8a6ff,0 0 38px #8be8ed}
+.welcome-copy h1{animation:title-arrive .9s .16s both}
+.welcome-copy h1 span{animation:letter-current 5s linear infinite,letter-pulse 3s ease-in-out infinite}
+.welcome-cta{cursor:pointer;font-family:inherit}
+.welcome-cta:disabled{opacity:.65;cursor:wait}
+.eyes-transition{position:fixed;z-index:20;inset:0;display:grid;place-items:center;background:#02040a;animation:eyes-reveal .35s ease-out both}
+.eyes-transition-video{width:100%;height:100%;object-fit:cover}
+.skip-transition{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));padding:12px 18px;border:1px solid #ffffff80;border-radius:4px;background:#050914a8;color:white;font:500 10px 'DM Mono',monospace;letter-spacing:.16em;cursor:pointer;backdrop-filter:blur(8px)}
+@keyframes title-arrive{from{opacity:0;transform:translateY(18px);filter:blur(8px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes letter-current{to{background-position:220% center}}
+@keyframes letter-pulse{0%,100%{filter:drop-shadow(0 0 10px #8be8ed48)}50%{filter:drop-shadow(0 0 24px #8be8edb0) drop-shadow(0 0 42px #9a82ff55)}}
+@keyframes bolt-flicker{0%,8%,10%,52%,54%,100%{opacity:1}9%,53%{opacity:.35}55%{opacity:.8}}
+@keyframes eyes-reveal{from{opacity:0}to{opacity:1}}
+@media(max-width:760px){.lightning-video{opacity:.13}.eyes-transition-video{object-fit:contain;background:#02040a}}
+@media(prefers-reduced-motion:reduce){.lightning-video{display:none}.lightning-title span,.lightning-title b{animation:none!important}}
