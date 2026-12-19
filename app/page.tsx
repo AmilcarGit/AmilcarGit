@@ -6,18 +6,10 @@ import { useRouter } from "next/navigation";
 export default function Home() {
   const router = useRouter();
   const eyesVideoRef = useRef<HTMLVideoElement>(null);
-  const eyesAudioRef = useRef<HTMLAudioElement>(null);
   const [showEyes, setShowEyes] = useState(false);
 
   const finishEntrance = () => {
-    if (eyesAudioRef.current) {
-      eyesAudioRef.current.pause();
-      eyesAudioRef.current.currentTime = 0;
-    }
-    const welcomeAudio = document.getElementById("amilcargit-welcome-audio") as HTMLAudioElement | null;
-    welcomeAudio?.play().catch(() => {
-      // Si el navegador bloquea la reproducción, el control flotante permitirá activarla.
-    });
+    // La pista de los ojos permanece en el reproductor global y continúa en /inicio.
     setShowEyes(false);
     router.push("/inicio");
   };
@@ -38,26 +30,22 @@ export default function Home() {
   const playEntrance = async () => {
     if (showEyes) return;
     const welcomeAudio = document.getElementById("amilcargit-welcome-audio") as HTMLAudioElement | null;
-    welcomeAudio?.pause();
+    if (welcomeAudio) {
+      welcomeAudio.src = "https://www.image2url.com/r2/default/audio/1797692745287-5e1da890-42e5-441f-86cd-470c428841f6.mp3";
+      welcomeAudio.currentTime = 0;
+      welcomeAudio.load();
+      welcomeAudio.play().catch(() => {
+        // El botón flotante de la página siguiente permitirá iniciar esta misma pista.
+      });
+    }
     setShowEyes(true);
-    requestAnimationFrame(async () => {
-      try {
-        await eyesVideoRef.current?.play();
-        await eyesAudioRef.current?.play();
-      } catch {
-        finishEntrance();
-      }
+    requestAnimationFrame(() => {
+      eyesVideoRef.current?.play().catch(finishEntrance);
     });
   };
 
   return (
     <main className="welcome-page">
-      <audio
-        ref={eyesAudioRef}
-        src="https://www.image2url.com/r2/default/audio/1797692745287-5e1da890-42e5-441f-86cd-470c428841f6.mp3"
-        loop
-        preload="auto"
-      />
       <video
         className="welcome-video"
         autoPlay
