@@ -3,6 +3,7 @@ import "./globals.css";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import InstallPrompt from "@/components/InstallPrompt";
 import UpdateNotice from "@/components/UpdateNotice";
+import ConnectionToast from "@/components/ConnectionToast";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://amilcargit-web.vercel.app"),
@@ -36,5 +37,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es"><body><ServiceWorkerRegister /><InstallPrompt /><UpdateNotice /><audio id="amilcargit-welcome-audio" src="https://www.image2url.com/r2/default/audio/1797692498517-13a7ddad-04dd-49de-87bc-779bedf828b0.mp3" loop preload="auto" />{children}</body></html>;
+  return <html lang="es"><body><ServiceWorkerRegister /><InstallPrompt /><UpdateNotice /><ConnectionToast /><audio id="amilcargit-welcome-audio" src="https://www.image2url.com/r2/default/audio/1797692498517-13a7ddad-04dd-49de-87bc-779bedf828b0.mp3" loop preload="auto" />{children}</body></html>;
 }

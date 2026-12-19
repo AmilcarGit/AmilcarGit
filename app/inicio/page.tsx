@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import SiteVisitCounter from "@/components/SiteVisitCounter";
+import ShareButton from "@/components/ShareButton";
 
 
 type DirectLink = { id: "whatsapp" | "tiktok" | "github"; href: string; label: string; title: string; icon: string };
@@ -154,6 +155,7 @@ export default function InicioPage() {
               <b aria-hidden="true">↗</b>
             </a>
           ))}
+          <ShareButton animationDelay={`${5.2 + directLinks.length * 0.45}s, ${6.4 + directLinks.length * 0.45}s`} />
         </nav>
         <span className="landing-bottom-mark" aria-hidden="true">✦</span>
       </section>

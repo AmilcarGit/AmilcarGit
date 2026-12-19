@@ -15,3 +15,20 @@ test("los enlaces externos abren en pestaña nueva de forma segura", () => {
   assert.match(page, /target="_blank"/);
   assert.match(page, /rel="noopener noreferrer"/);
 });
+
+test("el botón de compartir usa el menú del celular y WhatsApp como respaldo", () => {
+  const share = readFileSync(resolve(process.cwd(), "components/ShareButton.tsx"), "utf8");
+  assert.match(share, /navigator\.share\(/);
+  assert.match(share, /https:\/\/wa\.me\/\?text=/);
+  assert.match(share, /AbortError/);
+  assert.match(page, /<ShareButton/);
+});
+
+test("los avisos de conexión tienen los dos mensajes y están en el layout", () => {
+  const toast = readFileSync(resolve(process.cwd(), "components/ConnectionToast.tsx"), "utf8");
+  assert.match(toast, /Sin conexión, pero sigues viendo la página/);
+  assert.match(toast, /Ya estás de vuelta/);
+  assert.match(toast, /addEventListener\("offline"/);
+  assert.match(toast, /addEventListener\("online"/);
+  assert.match(readFileSync(resolve(process.cwd(), "app/layout.tsx"), "utf8"), /<ConnectionToast \/>/);
+});
