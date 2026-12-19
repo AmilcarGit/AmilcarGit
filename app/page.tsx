@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import SiteVisitCounter from "@/components/SiteVisitCounter";
 
 export default function Home() {
   const router = useRouter();
@@ -77,7 +78,7 @@ export default function Home() {
           <span className="welcome-brand-mark">A<span>.</span></span>
           <span>AMILCARGIT</span>
         </div>
-        <span className="welcome-location"><i /> INDEPENDENT DIGITAL CREATOR</span>
+        <SiteVisitCounter />
       </header>
 
       <section className="welcome-content" aria-labelledby="welcome-title">
