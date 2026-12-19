@@ -1,12 +1,23 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function Home() {
   const router = useRouter();
   const eyesVideoRef = useRef<HTMLVideoElement>(null);
   const [showEyes, setShowEyes] = useState(false);
+
+  const finishEntrance = () => {
+    setShowEyes(false);
+    router.push("/inicio");
+  };
+
+  useEffect(() => {
+    if (!showEyes) return;
+    const timer = window.setTimeout(finishEntrance, 4000);
+    return () => window.clearTimeout(timer);
+  }, [showEyes]);
 
   const playEntrance = async () => {
     if (showEyes) return;
@@ -15,14 +26,9 @@ export default function Home() {
       try {
         await eyesVideoRef.current?.play();
       } catch {
-        setShowEyes(false);
+        finishEntrance();
       }
     });
-  };
-
-  const finishEntrance = () => {
-    setShowEyes(false);
-    router.push("/inicio");
   };
 
   return (
@@ -111,14 +117,10 @@ export default function Home() {
             playsInline
             autoPlay
             preload="auto"
-            onEnded={finishEntrance}
             onError={finishEntrance}
           >
             <source src="https://files.catbox.moe/9v4129.mp4" type="video/mp4" />
           </video>
-          <button className="skip-transition" type="button" onClick={finishEntrance}>
-            OMITIR
-          </button>
         </div>
       )}
     </main>
