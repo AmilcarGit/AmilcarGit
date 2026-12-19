@@ -91,7 +91,7 @@ const offlineFetch = async () => { throw new TypeError("offline"); };
 test("la instalación guarda las páginas y los chunks que usan", async () => {
   const sw = loadWorker(async (req) => onlineFetch(typeof req === "string" ? req : req.url));
   await sw.dispatch("install", {});
-  const shell = await sw.caches.open("amilcargit-shell-v5");
+  const shell = await sw.caches.open("amilcargit-shell-v6");
   for (const path of ["/", "/inicio", "/offline.html", "/_next/static/chunks/main.js", "/_next/static/chunks/inicio.js"]) {
     assert.ok(await shell.match(path), `${path} no quedó en caché`);
   }
@@ -117,7 +117,7 @@ test("con internet una página visitada se guarda para después", async () => {
   const sw = loadWorker(async (req) => onlineFetch(typeof req === "string" ? req : req.url));
   const event = await sw.dispatch("fetch", { request: sw.request(`${ORIGIN}/inicio`, { mode: "navigate" }) });
   assert.match(await (await event.response).text(), /inicio-html/);
-  const shell = await sw.caches.open("amilcargit-shell-v5");
+  const shell = await sw.caches.open("amilcargit-shell-v6");
   assert.ok(await shell.match("/inicio"));
   assert.ok(await shell.match("/_next/static/chunks/inicio.js"));
 });
@@ -132,7 +132,7 @@ test("/api y dominios ajenos no se interceptan", async () => {
 
 test("el video guardado responde a peticiones Range (206)", async () => {
   const sw = loadWorker(offlineFetch);
-  const media = await sw.caches.open("amilcargit-media-v5");
+  const media = await sw.caches.open("amilcargit-media-v6");
   const url = "https://files.catbox.moe/ghwouv.mp4";
   await media.put(url, new Response("0123456789", { status: 200, headers: { "content-type": "video/mp4" } }));
 
@@ -148,26 +148,31 @@ test("el video guardado responde a peticiones Range (206)", async () => {
   assert.equal(open.headers.get("content-range"), "bytes 4-9/10");
 });
 
-test("un video nuevo se descarga completo y queda guardado", async () => {
+test("un video nuevo no se descarga dos veces mientras la página lo transmite", async () => {
   const url = "https://files.catbox.moe/mdihqa.mp4";
+  let fullDownloads = 0;
   const sw = loadWorker(async (req, init) => {
-    if (init && init.mode === "cors") return new Response("abcdef", { status: 200, headers: { "content-type": "video/mp4", "content-length": "6" } });
+    if (init && init.mode === "cors") { fullDownloads += 1; return new Response("abcdef", { status: 200 }); }
     return new Response("partial", { status: 206 });
   });
   const event = await sw.dispatch("fetch", { request: sw.request(url, { destination: "video", headers: { range: "bytes=0-" } }) });
   assert.equal((await event.response).status, 206);
-  const media = await sw.caches.open("amilcargit-media-v5");
+  assert.equal(fullDownloads, 0);
+});
+
+test("el mensaje CACHE_URLS descarga el video completo y lo guarda", async () => {
+  const url = "https://files.catbox.moe/mdihqa.mp4";
+  const sw = loadWorker(async (req, init) => new Response("abcdef", { status: 200, headers: { "content-type": "video/mp4", "content-length": "6" } }));
+  await sw.dispatch("message", { data: { type: "CACHE_URLS", urls: [url] } });
+  const media = await sw.caches.open("amilcargit-media-v6");
   assert.equal(await (await media.match(url)).text(), "abcdef");
 });
 
 test("un archivo demasiado grande no se guarda", async () => {
   const url = "https://files.catbox.moe/big.mp4";
-  const sw = loadWorker(async (req, init) => {
-    if (init && init.mode === "cors") return new Response("x", { status: 200, headers: { "content-length": String(500 * 1024 * 1024) } });
-    return new Response("p", { status: 206 });
-  });
-  await sw.dispatch("fetch", { request: sw.request(url, { destination: "video", headers: { range: "bytes=0-" } }) });
-  const media = await sw.caches.open("amilcargit-media-v5");
+  const sw = loadWorker(async () => new Response("x", { status: 200, headers: { "content-length": String(500 * 1024 * 1024) } }));
+  await sw.dispatch("message", { data: { type: "CACHE_URLS", urls: [url] } });
+  const media = await sw.caches.open("amilcargit-media-v6");
   assert.equal(await media.match(url), undefined);
 });
 
@@ -176,10 +181,9 @@ test("un audio sin CORS se guarda como respuesta opaca y se sirve completo", asy
   const opaque = { type: "opaque", status: 0, headers: new Headers(), clone() { return this; } };
   const sw = loadWorker(async (req, init) => {
     if (init && init.mode === "cors") throw new TypeError("CORS");
-    if (init && init.mode === "no-cors") return opaque;
-    return new Response("p", { status: 206 });
+    return opaque;
   });
-  await sw.dispatch("fetch", { request: sw.request(url, { destination: "audio", headers: { range: "bytes=0-" } }) });
+  await sw.dispatch("message", { data: { type: "CACHE_URLS", urls: [url] } });
   sw.sandbox.fetchImpl = offlineFetch;
   const event = await sw.dispatch("fetch", { request: sw.request(url, { destination: "audio", headers: { range: "bytes=0-" } }) });
   assert.equal((await event.response).type, "opaque");
@@ -187,12 +191,9 @@ test("un audio sin CORS se guarda como respuesta opaca y se sirve completo", asy
 
 test("un video sin CORS no se guarda", async () => {
   const url = "https://files.catbox.moe/nocors.mp4";
-  const sw = loadWorker(async (req, init) => {
-    if (init && init.mode === "cors") throw new TypeError("CORS");
-    return new Response("p", { status: 206 });
-  });
-  await sw.dispatch("fetch", { request: sw.request(url, { destination: "video", headers: { range: "bytes=0-" } }) });
-  const media = await sw.caches.open("amilcargit-media-v5");
+  const sw = loadWorker(async (req, init) => { throw new TypeError("CORS"); });
+  await sw.dispatch("message", { data: { type: "CACHE_URLS", urls: [url] } });
+  const media = await sw.caches.open("amilcargit-media-v6");
   assert.equal(await media.match(url), undefined);
 });
 
@@ -226,4 +227,16 @@ test("el service worker se registra solo en producción", () => {
   const register = read("components/ServiceWorkerRegister.tsx");
   assert.match(register, /NODE_ENV !== "production"/);
   assert.match(register, /register\("\/sw\.js"/);
+});
+
+test("solo suena una pista y los videos se silencian", () => {
+  const audio = read("lib/audio.ts");
+  assert.match(audio, /other\.pause\(\)/);
+  assert.match(audio, /video\.muted = true/);
+  assert.match(read("app/page.tsx"), /playTrack\(/);
+});
+
+test("/inicio carga solo un video de fondo", () => {
+  const page = read("app/inicio/page.tsx");
+  assert.equal((page.match(/<video/g) || []).length, 1);
 });

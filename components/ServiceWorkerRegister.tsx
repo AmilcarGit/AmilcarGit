@@ -3,8 +3,11 @@
 import { useEffect } from "react";
 import { OFFLINE_IMAGES, OFFLINE_MEDIA } from "@/data/offline-assets";
 
+const MEDIA_DELAY_MS = 12000;
+
 export default function ServiceWorkerRegister() {
   useEffect(() => {
+    let timer: number | undefined;
     if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
 
     const start = async () => {
@@ -19,14 +22,15 @@ export default function ServiceWorkerRegister() {
           .map((entry) => entry.name)
           .filter((name) => name.startsWith(`${location.origin}/_next/static/`));
 
-        // Con "ahorro de datos" activado no se descargan los videos y audios pesados.
-        const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-        const saveData = connection?.saveData === true;
+        // Los videos y audios pesados se guardan después, sin competir con la carga de la página,
+        // y solo con buena conexión y sin "ahorro de datos".
+        const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+        const fastEnough = !connection || (connection.saveData !== true && (connection.effectiveType ?? "4g") === "4g");
 
-        worker.postMessage({
-          type: "CACHE_URLS",
-          urls: [...loaded, ...OFFLINE_IMAGES, ...(saveData ? [] : OFFLINE_MEDIA)],
-        });
+        worker.postMessage({ type: "CACHE_URLS", urls: [...loaded, ...OFFLINE_IMAGES] });
+        if (fastEnough) {
+          timer = window.setTimeout(() => worker.postMessage({ type: "CACHE_URLS", urls: OFFLINE_MEDIA }), MEDIA_DELAY_MS);
+        }
       } catch {
         // Sin service worker la página sigue funcionando con conexión.
       }
@@ -34,10 +38,13 @@ export default function ServiceWorkerRegister() {
 
     if (document.readyState === "complete") {
       void start();
-      return;
+      return () => window.clearTimeout(timer);
     }
     window.addEventListener("load", start, { once: true });
-    return () => window.removeEventListener("load", start);
+    return () => {
+      window.removeEventListener("load", start);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   return null;

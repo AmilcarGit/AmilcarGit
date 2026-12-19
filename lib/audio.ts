@@ -1,0 +1,26 @@
+export const WELCOME_AUDIO_ID = "amilcargit-welcome-audio";
+
+export function getWelcomeAudio(): HTMLAudioElement | null {
+  return document.getElementById(WELCOME_AUDIO_ID) as HTMLAudioElement | null;
+}
+
+// Garantiza que solo suene una pista: pausa cualquier otro audio, silencia todos los videos
+// (los fondos son decorativos) y cambia la pista del reproductor global solo si es distinta.
+export function playTrack(src: string) {
+  const audio = getWelcomeAudio();
+  if (!audio) return;
+  document.querySelectorAll("audio").forEach((other) => {
+    if (other !== audio) other.pause();
+  });
+  document.querySelectorAll("video").forEach((video) => {
+    video.muted = true;
+  });
+  if (audio.getAttribute("src") !== src) {
+    audio.pause();
+    audio.src = src;
+    audio.load();
+  }
+  audio.play().catch(() => {
+    // El navegador puede exigir una interacción; el botón de música permite iniciarla.
+  });
+}

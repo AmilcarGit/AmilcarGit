@@ -3,11 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import SiteVisitCounter from "@/components/SiteVisitCounter";
+import { playTrack } from "@/lib/audio";
 
 export default function Home() {
   const router = useRouter();
   const eyesVideoRef = useRef<HTMLVideoElement>(null);
   const [showEyes, setShowEyes] = useState(false);
+  const [lightning, setLightning] = useState(false);
+
+  // El video de rayos usa mezcla de capas (costosa): solo en pantallas grandes y equipos con suficiente potencia.
+  useEffect(() => {
+    const small = window.matchMedia("(max-width: 760px)").matches;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cores = navigator.hardwareConcurrency ?? 8;
+    setLightning(!small && !calm && cores > 4);
+  }, []);
 
   const finishEntrance = () => {
     // La pista de los ojos permanece en el reproductor global y continúa en /inicio.
@@ -30,18 +40,13 @@ export default function Home() {
 
   const playEntrance = async () => {
     if (showEyes) return;
-    const welcomeAudio = document.getElementById("amilcargit-welcome-audio") as HTMLAudioElement | null;
-    if (welcomeAudio) {
-      welcomeAudio.src = "https://www.image2url.com/r2/default/audio/1797692745287-5e1da890-42e5-441f-86cd-470c428841f6.mp3";
-      welcomeAudio.currentTime = 0;
-      welcomeAudio.load();
-      welcomeAudio.play().catch(() => {
-        // El botón flotante de la página siguiente permitirá iniciar esta misma pista.
-      });
-    }
+    playTrack("https://www.image2url.com/r2/default/audio/1797692745287-5e1da890-42e5-441f-86cd-470c428841f6.mp3");
     setShowEyes(true);
     requestAnimationFrame(() => {
-      eyesVideoRef.current?.play().catch(finishEntrance);
+      const eyes = eyesVideoRef.current;
+      if (!eyes) return;
+      eyes.muted = true;
+      eyes.play().catch(finishEntrance);
     });
   };
 
@@ -59,17 +64,19 @@ export default function Home() {
       >
         <source src="https://files.catbox.moe/ghwouv.mp4" type="video/mp4" />
       </video>
-      <video
-        className="lightning-video"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-hidden="true"
-      >
-        <source src="https://files.catbox.moe/mdihqa.mp4" type="video/mp4" />
-      </video>
+      {lightning && (
+        <video
+          className="lightning-video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+        >
+          <source src="https://files.catbox.moe/mdihqa.mp4" type="video/mp4" />
+        </video>
+      )}
       <div className="welcome-shade" aria-hidden="true" />
       <div className="welcome-grain" aria-hidden="true" />
 

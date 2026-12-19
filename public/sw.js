@@ -6,7 +6,7 @@
  * - Video y audio externos: se guardan completos y se sirven con soporte de Range.
  * - /api/* nunca se intercepta.
  */
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL_CACHE = `amilcargit-shell-${VERSION}`;
 const MEDIA_CACHE = `amilcargit-media-${VERSION}`;
 
@@ -169,7 +169,8 @@ async function handleMedia(event, request) {
     // Una respuesta opaca (guardada sin CORS) no se puede recortar: se entrega completa.
     return range && cached.type !== "opaque" ? rangeResponse(cached, range) : cached;
   }
-  event.waitUntil(storeMedia(request.url));
+  // No se descarga una segunda copia mientras la página ya está transmitiendo el archivo:
+  // el guardado completo lo pide la página con calma (mensaje CACHE_URLS) cuando todo cargó.
   try {
     return await fetch(request);
   } catch {

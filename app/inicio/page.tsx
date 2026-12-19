@@ -38,6 +38,16 @@ export default function InicioPage() {
   const [musicOpen, setMusicOpen] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [volume, setVolume] = useState(35);
+  // Solo se carga el video de fondo que corresponde a la pantalla (antes se descargaban los dos).
+  const [compact, setCompact] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 760px)");
+    const update = () => setCompact(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const audio = document.getElementById("amilcargit-welcome-audio") as HTMLAudioElement | null;
@@ -76,28 +86,23 @@ export default function InicioPage() {
 
   return (
     <main className="landing-page">
-      <video
-        className="landing-background landing-background-desktop"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-      >
-        <source src="https://files.catbox.moe/drfqkj.mp4" type="video/mp4" />
-      </video>
-      <video
-        className="landing-background landing-background-mobile"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-      >
-        <source src="https://files.catbox.moe/yhj8g7.mp4" type="video/mp4" />
-      </video>
+      {compact !== null && (
+        <video
+          key={compact ? "mobile" : "desktop"}
+          className={`landing-background ${compact ? "landing-background-mobile" : "landing-background-desktop"}`}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+        >
+          <source
+            src={compact ? "https://files.catbox.moe/yhj8g7.mp4" : "https://files.catbox.moe/drfqkj.mp4"}
+            type="video/mp4"
+          />
+        </video>
+      )}
       <div className="landing-overlay" aria-hidden="true" />
       <div className="landing-noise" aria-hidden="true" />
 
