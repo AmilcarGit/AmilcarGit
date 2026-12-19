@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
+  const router = useRouter();
   const eyesVideoRef = useRef<HTMLVideoElement>(null);
   const [showEyes, setShowEyes] = useState(false);
 
@@ -20,6 +22,7 @@ export default function Home() {
 
   const finishEntrance = () => {
     setShowEyes(false);
+    router.push("/inicio");
   };
 
   return (
