@@ -133,3 +133,44 @@ button,a{-webkit-tap-highlight-color:transparent}
 @keyframes music-bars{from{transform:scaleY(.45);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
 @media(max-width:760px){.music-dock{right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom))}.music-float-button{width:54px;height:54px}.music-panel{padding:16px}}
 @media(prefers-reduced-motion:reduce){.music-button-rings,.music-equalizer i{animation:none!important}}
+
+
+/* Global visitor counter */
+.site-counter{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 12px;border:1px solid #8be8ed55;border-radius:999px;background:linear-gradient(110deg,#081722c9,#15132bc9);box-shadow:0 0 24px #64dfff18,inset 0 0 16px #8be8ed0c;backdrop-filter:blur(14px);color:#dffaff;font:500 9px 'DM Mono',monospace;letter-spacing:.13em;white-space:nowrap}
+.site-counter-icon{color:#8be8ed;font-size:13px;text-shadow:0 0 12px #8be8ed}
+.site-counter-label{color:#9bb3c4}
+.site-counter strong{color:#f4fdff;font-size:11px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.site-counter{min-height:31px;gap:6px;padding-inline:9px;font-size:8px}.site-counter strong{font-size:10px}}
+
+/* Cinematic install invitation */
+.install-prompt-layer{position:fixed;z-index:80;inset:0;display:grid;place-items:end center;padding:24px 16px max(24px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#02040a38,#02040ac9);backdrop-filter:blur(5px);animation:install-layer-in .45s ease both}
+.install-prompt-card{position:relative;isolation:isolate;width:min(470px,100%);overflow:hidden;border:1px solid #9beeff78;border-radius:24px;background:#07111feF;box-shadow:0 25px 100px #000b,0 0 55px #64dfff24;animation:install-card-in .65s cubic-bezier(.16,.8,.2,1) both}
+.install-prompt-video,.install-prompt-shade{position:absolute;z-index:-2;inset:0;width:100%;height:100%;pointer-events:none}
+.install-prompt-video{object-fit:cover;opacity:.34;filter:saturate(1.25) contrast(1.1)}
+.install-prompt-shade{z-index:-1;background:linear-gradient(110deg,rgba(4,10,20,.94),rgba(5,12,25,.76) 58%,rgba(13,9,30,.82)),linear-gradient(0deg,rgba(3,7,15,.82),transparent 55%)}
+.install-prompt-card:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(125deg,#8be8ed9c,transparent 38%,#b8a6ff80 72%,#8be8ed70);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.install-prompt-content{position:relative;padding:22px 24px 20px}
+.install-prompt-topline{display:flex;align-items:center;justify-content:space-between}
+.install-prompt-chip{display:inline-flex;align-items:center;gap:8px;color:#bdf8ff;font:500 9px 'DM Mono',monospace;letter-spacing:.18em}
+.install-prompt-chip i{width:7px;height:7px;border-radius:50%;background:#8ef5c4;box-shadow:0 0 14px #8ef5c4;animation:install-pulse 1.8s ease-in-out infinite}
+.install-prompt-close{display:grid;place-items:center;width:32px;height:32px;border:1px solid #ffffff35;border-radius:50%;background:#06101c88;color:#eafaff;font-size:22px;cursor:pointer}
+.install-prompt-symbol{display:grid;place-items:center;width:58px;height:58px;margin:20px 0 15px;border:1px solid #8be8ed9c;border-radius:17px;background:linear-gradient(145deg,#8be8ed25,#b8a6ff20);box-shadow:0 0 35px #8be8ed24,inset 0 0 18px #8be8ed18;animation:install-symbol-float 3s ease-in-out infinite}
+.install-prompt-symbol span{color:#d8fbff;font-size:28px;font-weight:800;letter-spacing:-.12em;text-shadow:0 0 20px #8be8ed}
+.install-prompt-eyebrow{margin:0 0 9px;color:#8be8ed;font:500 9px 'DM Mono',monospace;letter-spacing:.16em}
+.install-prompt-content h2{margin:0;color:#f7fbff;font-size:clamp(27px,7vw,37px);line-height:1.12;letter-spacing:-.055em}
+.install-prompt-content h2 span{color:#a9f1f4;text-shadow:0 0 24px #8be8ed45}
+.install-prompt-description{max-width:390px;margin:13px 0 18px;color:#c0ccda;font-size:12px;line-height:1.75}
+.install-prompt-actions{display:flex;align-items:center;gap:10px}
+.install-prompt-primary{display:flex;flex:1;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border:1px solid #8be8edb0;border-radius:10px;background:linear-gradient(100deg,#75e6ee2b,#b8a6ff2b);color:#f1fdff;font:600 9px 'DM Mono',monospace;letter-spacing:.12em;box-shadow:0 0 28px #8be8ed20;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.install-prompt-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px #8be8ed35}
+.install-prompt-primary span{color:#9cf5ff;font-size:18px}
+.install-prompt-later{min-height:48px;padding:0 14px;border:1px solid #ffffff28;border-radius:10px;background:#ffffff08;color:#b8c5d2;font:500 9px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
+.install-prompt-help{margin:0 0 14px;padding:12px 13px;border:1px solid #8be8ed45;border-radius:10px;background:#071421c9;color:#d5e8f1;font-size:11px;line-height:1.7}
+.install-prompt-help b{color:#9cf1f6}
+.install-prompt-footnote{margin:14px 0 0;color:#7893a7;text-align:center;font:8px 'DM Mono',monospace;letter-spacing:.13em}
+@keyframes install-layer-in{from{opacity:0}to{opacity:1}}
+@keyframes install-card-in{from{opacity:0;transform:translateY(38px) scale(.96);filter:blur(10px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes install-pulse{0%,100%{opacity:.65;box-shadow:0 0 6px #8ef5c4}50%{opacity:1;box-shadow:0 0 18px #8ef5c4}}
+@keyframes install-symbol-float{0%,100%{transform:translateY(0);box-shadow:0 0 25px #8be8ed20}50%{transform:translateY(-4px);box-shadow:0 0 38px #8be8ed40}}
+@media(max-width:420px){.install-prompt-content{padding:18px 18px 17px}.install-prompt-symbol{width:51px;height:51px;margin:16px 0 13px}.install-prompt-description{font-size:11px}.install-prompt-actions{gap:8px}.install-prompt-primary{padding-inline:12px;font-size:8px}.install-prompt-later{padding-inline:10px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){.install-prompt-layer,.install-prompt-card,.install-prompt-chip i,.install-prompt-symbol{animation:none!important}}
