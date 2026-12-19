@@ -1,6 +1,27 @@
 "use client";
 
+import { useRef, useState } from "react";
+
 export default function Home() {
+  const eyesVideoRef = useRef<HTMLVideoElement>(null);
+  const [showEyes, setShowEyes] = useState(false);
+
+  const playEntrance = async () => {
+    if (showEyes) return;
+    setShowEyes(true);
+    requestAnimationFrame(async () => {
+      try {
+        await eyesVideoRef.current?.play();
+      } catch {
+        setShowEyes(false);
+      }
+    });
+  };
+
+  const finishEntrance = () => {
+    setShowEyes(false);
+  };
+
   return (
     <main className="welcome-page">
       <video
@@ -15,14 +36,25 @@ export default function Home() {
       >
         <source src="https://files.catbox.moe/ghwouv.mp4" type="video/mp4" />
       </video>
+      <video
+        className="lightning-video"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-hidden="true"
+      >
+        <source src="https://files.catbox.moe/mdihqa.mp4" type="video/mp4" />
+      </video>
       <div className="welcome-shade" aria-hidden="true" />
       <div className="welcome-grain" aria-hidden="true" />
 
       <header className="welcome-top">
-        <a className="welcome-brand" href="https://github.com/AmilcarGit" aria-label="AMILCARGIT en GitHub">
+        <div className="welcome-brand" aria-label="AMILCARGIT">
           <span className="welcome-brand-mark">A<span>.</span></span>
           <span>AMILCARGIT</span>
-        </a>
+        </div>
         <span className="welcome-location"><i /> INDEPENDENT DIGITAL CREATOR</span>
       </header>
 
@@ -44,21 +76,48 @@ export default function Home() {
 
         <div className="welcome-copy">
           <p className="welcome-eyebrow"><span /> UN NUEVO ESPACIO DIGITAL</p>
-          <h1 id="welcome-title">Bienvenido a<br /><span>AmilcarGit</span><b>.</b></h1>
+          <h1 id="welcome-title" className="lightning-title">
+            Bienvenido a<br /><span>AmilcarGit</span><b>.</b>
+          </h1>
           <p className="welcome-description">
             Ideas, creatividad y tecnología en un solo lugar.
           </p>
-          <a className="welcome-cta" href="https://github.com/AmilcarGit" target="_blank" rel="noreferrer">
-            <span>VISITAR GITHUB</span><b>↗</b>
-          </a>
+          <button
+            className="welcome-cta"
+            type="button"
+            onClick={playEntrance}
+            disabled={showEyes}
+          >
+            <span>ENTRAR</span><b>↗</b>
+          </button>
         </div>
       </section>
 
       <footer className="welcome-footer">
         <span>AMILCARGIT <i>©</i> 2026</span>
         <span className="welcome-footer-center">CREADO CON CURIOSIDAD <b>✳</b></span>
-        <span>PERÚ · <a href="https://github.com/AmilcarGit" target="_blank" rel="noreferrer">GITHUB ↗</a></span>
+        <span>PERÚ</span>
       </footer>
+
+      {showEyes && (
+        <div className="eyes-transition" role="status" aria-label="Animación de entrada">
+          <video
+            ref={eyesVideoRef}
+            className="eyes-transition-video"
+            muted
+            playsInline
+            autoPlay
+            preload="auto"
+            onEnded={finishEntrance}
+            onError={finishEntrance}
+          >
+            <source src="https://files.catbox.moe/9v4129.mp4" type="video/mp4" />
+          </video>
+          <button className="skip-transition" type="button" onClick={finishEntrance}>
+            OMITIR
+          </button>
+        </div>
+      )}
     </main>
   );
 }
