@@ -112,9 +112,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 .music-button-state{position:absolute;right:5px;top:5px;width:9px;height:9px;border:2px solid #101a29;border-radius:50%;background:#7e8b9c}
 .music-dock-open .music-button-state{background:#8ef5c4;box-shadow:0 0 12px #8ef5c4}
 .music-panel{position:relative;isolation:isolate;overflow:hidden;width:min(290px,calc(100vw - 38px));padding:18px;border:1px solid #9beeff70;border-radius:18px;background:#08111ddd;box-shadow:0 18px 60px #0009,0 0 35px #61dfff35;backdrop-filter:blur(22px);animation:music-panel-in .28s cubic-bezier(.2,.8,.2,1) both}
-.music-panel-video,.music-panel-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.music-panel-video{z-index:-2;object-fit:cover;opacity:.48;filter:saturate(1.25) contrast(1.12)}
-.music-panel-shade{z-index:-1;background:linear-gradient(135deg,rgba(4,10,20,.82),rgba(5,12,25,.58) 55%,rgba(13,9,30,.78))}
 .music-panel-content{position:relative;z-index:1}
 .music-panel-heading{display:flex;align-items:center;gap:10px;margin-bottom:17px}
 .music-live-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#8ef5c4;box-shadow:0 0 13px #8ef5c4}
@@ -125,7 +122,12 @@ button,a{-webkit-tap-highlight-color:transparent}
 .music-equalizer i{display:block;width:3px;height:8px;border-radius:4px;background:#8be8ed;box-shadow:0 0 8px #8be8ed;animation:music-bars .7s ease-in-out infinite alternate}
 .music-equalizer i:nth-child(2){height:17px;animation-delay:-.4s}.music-equalizer i:nth-child(3){height:12px;animation-delay:-.2s}.music-equalizer i:nth-child(4){height:20px;animation-delay:-.55s}.music-equalizer i:nth-child(5){height:9px;animation-delay:-.3s}
 .music-dock:not(.music-dock-open) .music-equalizer i,.music-dock:has(.music-panel) .music-equalizer i{animation-play-state:running}
-.music-toggle{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:43px;border:1px solid #8be8ed70;border-radius:10px;background:linear-gradient(90deg,#69d9e51c,#b8a6ff1c);color:#effcff;font:600 10px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer;transition:background .2s,box-shadow .2s}
+.music-toggle{position:relative;isolation:isolate;overflow:hidden;width:100%;display:flex;align-items:center;justify-content:center;min-height:43px;border:1px solid #8be8ed90;border-radius:10px;background:#101c2b;color:#effcff;font:600 10px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer;transition:background .2s,box-shadow .2s}
+.music-toggle-video,.music-toggle-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.music-toggle-video{z-index:-2;object-fit:cover;opacity:.58;filter:saturate(1.25) contrast(1.12)}
+.music-toggle-shade{z-index:-1;background:linear-gradient(90deg,rgba(4,10,20,.76),rgba(5,12,25,.48),rgba(13,9,30,.76))}
+.music-toggle-content{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px}
+.music-toggle-content>span{font-size:16px;color:#9cf2fa}
 .music-toggle:hover{background:#8be8ed30;box-shadow:0 0 22px #8be8ed20}
 .music-toggle span{font-size:16px;color:#9cf2fa}
 .music-volume-row{display:flex;justify-content:space-between;margin:17px 0 9px;color:#b7c7d7;font:10px 'DM Mono',monospace;letter-spacing:.12em}
@@ -136,7 +138,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 @keyframes music-panel-in{from{opacity:0;transform:translateY(12px) scale(.96);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @keyframes music-bars{from{transform:scaleY(.45);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
 @media(max-width:760px){.music-dock{right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom))}.music-float-button{width:54px;height:54px}.music-panel{padding:16px}}
-@media(prefers-reduced-motion:reduce){.music-button-rings,.music-equalizer i{animation:none!important}.music-panel-video{display:none}}
+@media(prefers-reduced-motion:reduce){.music-button-rings,.music-equalizer i{animation:none!important}.music-toggle-video{display:none}}
 
 
 /* Global visitor counter */
