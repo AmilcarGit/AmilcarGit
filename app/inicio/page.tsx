@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import SiteVisitCounter from "@/components/SiteVisitCounter";
 
 const welcomeText =
   "Sé bienvenid@ a mi página, donde encontrarás links directos y cosas que te pueden sorprender.";
@@ -78,7 +79,7 @@ export default function InicioPage() {
           <span>A<span>.</span></span>
           <b>AMILCARGIT</b>
         </a>
-        <span className="landing-status"><i /> TU NUEVO ESPACIO DIGITAL</span>
+        <SiteVisitCounter />
       </header>
 
       <section className="landing-center" aria-labelledby="landing-title">
