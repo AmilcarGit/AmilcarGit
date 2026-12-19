@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     description: "Ideas, creatividad y tecnología en un solo lugar.",
     images: ["https://files.catbox.moe/kfdaqd.jpg"],
   },
-  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], shortcut: ["/icon.svg"] },
+  icons: { icon: [{ url: "https://files.catbox.moe/01uks6.png", type: "image/png" }], shortcut: ["https://files.catbox.moe/01uks6.png"], apple: [{ url: "https://files.catbox.moe/01uks6.png", type: "image/png" }] },
   robots: { index: true, follow: true },
 };
 
