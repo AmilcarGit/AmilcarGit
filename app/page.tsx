@@ -14,6 +14,10 @@ export default function Home() {
       eyesAudioRef.current.pause();
       eyesAudioRef.current.currentTime = 0;
     }
+    const welcomeAudio = document.getElementById("amilcargit-welcome-audio") as HTMLAudioElement | null;
+    welcomeAudio?.play().catch(() => {
+      // Si el navegador bloquea la reproducción, el control flotante permitirá activarla.
+    });
     setShowEyes(false);
     router.push("/inicio");
   };
@@ -34,11 +38,7 @@ export default function Home() {
   const playEntrance = async () => {
     if (showEyes) return;
     const welcomeAudio = document.getElementById("amilcargit-welcome-audio") as HTMLAudioElement | null;
-    if (welcomeAudio?.paused) {
-      welcomeAudio.play().catch(() => {
-        // El audio permanece disponible para el siguiente intento del navegador.
-      });
-    }
+    welcomeAudio?.pause();
     setShowEyes(true);
     requestAnimationFrame(async () => {
       try {
