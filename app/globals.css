@@ -124,8 +124,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 .music-dock:not(.music-dock-open) .music-equalizer i,.music-dock:has(.music-panel) .music-equalizer i{animation-play-state:running}
 .music-toggle{position:relative;isolation:isolate;overflow:hidden;width:100%;display:flex;align-items:center;justify-content:center;min-height:43px;border:1px solid #8be8ed90;border-radius:10px;background:#101c2b;color:#effcff;font:600 10px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer;transition:background .2s,box-shadow .2s}
 .music-toggle-video,.music-toggle-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.music-toggle-video{z-index:-2;object-fit:cover;opacity:.58;filter:saturate(1.25) contrast(1.12)}
-.music-toggle-shade{z-index:-1;background:linear-gradient(90deg,rgba(4,10,20,.76),rgba(5,12,25,.48),rgba(13,9,30,.76))}
+.music-toggle-video{z-index:-2;object-fit:cover;opacity:.88;filter:brightness(1.22) saturate(1.3) contrast(1.04)}
+.music-toggle-shade{z-index:-1;background:linear-gradient(90deg,rgba(4,10,20,.34),rgba(5,12,25,.18),rgba(13,9,30,.34))}
 .music-toggle-content{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px}
 .music-toggle-content>span{font-size:16px;color:#9cf2fa}
 .music-toggle:hover{background:#8be8ed30;box-shadow:0 0 22px #8be8ed20}
