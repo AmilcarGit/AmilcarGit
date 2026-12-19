@@ -168,31 +168,37 @@ export default function InicioPage() {
       <div className={`music-dock ${musicOpen ? "music-dock-open" : ""}`}>
         {musicOpen && (
           <section className="music-panel" aria-label="Controles de música">
-            <div className="music-panel-heading">
-              <span className="music-live-dot" />
-              <div><strong>AMBIENTE SONORO</strong><small>{musicPlaying ? "REPRODUCIENDO" : "EN PAUSA"}</small></div>
-              <span className="music-equalizer" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+            <video className="music-panel-video" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
+              <source src="https://files.catbox.moe/8mkz9x.mp4" type="video/mp4" />
+            </video>
+            <div className="music-panel-shade" aria-hidden="true" />
+            <div className="music-panel-content">
+              <div className="music-panel-heading">
+                <span className="music-live-dot" />
+                <div><strong>AMBIENTE SONORO</strong><small>{musicPlaying ? "REPRODUCIENDO" : "EN PAUSA"}</small></div>
+                <span className="music-equalizer" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+              </div>
+              <button className="music-toggle" type="button" onClick={toggleMusic}>
+                <span>{musicPlaying ? "Ⅱ" : "▶"}</span>
+                {musicPlaying ? "PAUSAR MÚSICA" : "ACTIVAR MÚSICA"}
+              </button>
+              <div className="music-volume-row">
+                <label htmlFor="music-volume">VOLUMEN</label>
+                <output htmlFor="music-volume">{volume}%</output>
+              </div>
+              <input
+                id="music-volume"
+                className="music-volume"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value={volume}
+                onChange={(event) => setVolume(Number(event.target.value))}
+                aria-label="Volumen de la música"
+              />
+              <div className="music-volume-scale"><span>SILENCIO</span><span>MÁXIMO</span></div>
             </div>
-            <button className="music-toggle" type="button" onClick={toggleMusic}>
-              <span>{musicPlaying ? "Ⅱ" : "▶"}</span>
-              {musicPlaying ? "PAUSAR MÚSICA" : "ACTIVAR MÚSICA"}
-            </button>
-            <div className="music-volume-row">
-              <label htmlFor="music-volume">VOLUMEN</label>
-              <output htmlFor="music-volume">{volume}%</output>
-            </div>
-            <input
-              id="music-volume"
-              className="music-volume"
-              type="range"
-              min="0"
-              max="100"
-              step="1"
-              value={volume}
-              onChange={(event) => setVolume(Number(event.target.value))}
-              aria-label="Volumen de la música"
-            />
-            <div className="music-volume-scale"><span>SILENCIO</span><span>MÁXIMO</span></div>
           </section>
         )}
         <button
