@@ -1,0 +1,198 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
+import vm from "node:vm";
+
+const root = process.cwd();
+const ORIGIN = "https://site.test";
+const read = (path) => readFileSync(resolve(root, path), "utf8");
+
+function createCaches() {
+  const stores = new Map();
+  const keyOf = (req) => new URL(typeof req === "string" ? req : req.url, ORIGIN).href;
+  const makeCache = (name) => {
+    if (!stores.has(name)) stores.set(name, new Map());
+    const map = stores.get(name);
+    return {
+      async match(req) {
+        const hit = map.get(keyOf(req));
+        return hit ? hit.clone() : undefined;
+      },
+      async put(req, res) {
+        map.set(keyOf(req), res.clone());
+      },
+      async keys() {
+        return [...map.keys()].map((key) => ({ url: key }));
+      },
+      async delete(req) {
+        return map.delete(typeof req === "string" ? keyOf(req) : req.url);
+      },
+    };
+  };
+  return {
+    stores,
+    open: async (name) => makeCache(name),
+    keys: async () => [...stores.keys()],
+    delete: async (name) => stores.delete(name),
+  };
+}
+
+function loadWorker(fetchImpl) {
+  const handlers = {};
+  const caches = createCaches();
+  const sandbox = {
+    self: null,
+    caches,
+    fetch: (...args) => sandbox.fetchImpl(...args),
+    fetchImpl: fetchImpl,
+    Response, Request, Headers, URL, Blob, AbortController, Promise, console,
+    setTimeout, clearTimeout,
+  };
+  sandbox.self = {
+    location: { origin: ORIGIN },
+    addEventListener: (type, fn) => { handlers[type] = fn; },
+    skipWaiting: async () => {},
+    clients: { claim: async () => {} },
+  };
+  vm.runInNewContext(read("public/sw.js"), sandbox);
+
+  const dispatch = async (type, event) => {
+    const pending = [];
+    event.waitUntil = (p) => pending.push(p);
+    event.respondWith = (p) => { event.response = p; };
+    handlers[type](event);
+    // Como en el navegador: waitUntil puede llamarse mientras respondWith sigue pendiente.
+    if (event.response) await Promise.resolve(event.response).catch(() => {});
+    while (pending.length) await Promise.all(pending.splice(0));
+    return event;
+  };
+  const request = (url, { mode = "cors", headers = {}, destination = "" } = {}) => ({
+    method: "GET", url, mode, destination, headers: new Headers(headers),
+  });
+  return { caches, dispatch, request, sandbox };
+}
+
+const html = (body, scripts = []) =>
+  new Response(`<html>${scripts.map((s) => `<script src="${s}"></script>`).join("")}${body}</html>`, {
+    status: 200, headers: { "content-type": "text/html" },
+  });
+
+function onlineFetch(url) {
+  const { pathname } = new URL(url, ORIGIN);
+  if (pathname === "/") return html("home-html", ["/_next/static/chunks/main.js"]);
+  if (pathname === "/inicio") return html("inicio-html", ["/_next/static/chunks/inicio.js"]);
+  if (pathname === "/offline.html") return html("offline-html");
+  if (pathname.startsWith("/_next/static/")) return new Response("js", { status: 200 });
+  return new Response("x", { status: 200 });
+}
+const offlineFetch = async () => { throw new TypeError("offline"); };
+
+test("la instalación guarda las páginas y los chunks que usan", async () => {
+  const sw = loadWorker(async (req) => onlineFetch(typeof req === "string" ? req : req.url));
+  await sw.dispatch("install", {});
+  const shell = await sw.caches.open("amilcargit-shell-v4");
+  for (const path of ["/", "/inicio", "/offline.html", "/_next/static/chunks/main.js", "/_next/static/chunks/inicio.js"]) {
+    assert.ok(await shell.match(path), `${path} no quedó en caché`);
+  }
+});
+
+test("sin internet se sirve la página guardada, aunque la URL tenga parámetros", async () => {
+  const sw = loadWorker(async (req) => onlineFetch(typeof req === "string" ? req : req.url));
+  await sw.dispatch("install", {});
+  sw.sandbox.fetchImpl = offlineFetch;
+  const event = await sw.dispatch("fetch", { request: sw.request(`${ORIGIN}/inicio?utm=1`, { mode: "navigate", destination: "document" }) });
+  assert.match(await (await event.response).text(), /inicio-html/);
+});
+
+test("sin internet y sin copia se muestra offline.html", async () => {
+  const sw = loadWorker(async (req) => onlineFetch(typeof req === "string" ? req : req.url));
+  await sw.dispatch("install", {});
+  sw.sandbox.fetchImpl = offlineFetch;
+  const event = await sw.dispatch("fetch", { request: sw.request(`${ORIGIN}/no-existe`, { mode: "navigate" }) });
+  assert.match(await (await event.response).text(), /offline-html/);
+});
+
+test("con internet una página visitada se guarda para después", async () => {
+  const sw = loadWorker(async (req) => onlineFetch(typeof req === "string" ? req : req.url));
+  const event = await sw.dispatch("fetch", { request: sw.request(`${ORIGIN}/inicio`, { mode: "navigate" }) });
+  assert.match(await (await event.response).text(), /inicio-html/);
+  const shell = await sw.caches.open("amilcargit-shell-v4");
+  assert.ok(await shell.match("/inicio"));
+  assert.ok(await shell.match("/_next/static/chunks/inicio.js"));
+});
+
+test("/api y dominios ajenos no se interceptan", async () => {
+  const sw = loadWorker(offlineFetch);
+  const api = await sw.dispatch("fetch", { request: sw.request(`${ORIGIN}/api/visits`) });
+  const other = await sw.dispatch("fetch", { request: sw.request("https://example.com/a.js") });
+  assert.equal(api.response, undefined);
+  assert.equal(other.response, undefined);
+});
+
+test("el video guardado responde a peticiones Range (206)", async () => {
+  const sw = loadWorker(offlineFetch);
+  const media = await sw.caches.open("amilcargit-media-v4");
+  const url = "https://files.catbox.moe/ghwouv.mp4";
+  await media.put(url, new Response("0123456789", { status: 200, headers: { "content-type": "video/mp4" } }));
+
+  const mid = await (await (await sw.dispatch("fetch", { request: sw.request(url, { destination: "video", headers: { range: "bytes=2-5" } }) })).response);
+  assert.equal(mid.status, 206);
+  assert.equal(mid.headers.get("content-range"), "bytes 2-5/10");
+  assert.equal(await mid.text(), "2345");
+
+  const tail = await (await (await sw.dispatch("fetch", { request: sw.request(url, { destination: "video", headers: { range: "bytes=-3" } }) })).response);
+  assert.equal(await tail.text(), "789");
+
+  const open = await (await (await sw.dispatch("fetch", { request: sw.request(url, { destination: "video", headers: { range: "bytes=4-" } }) })).response);
+  assert.equal(open.headers.get("content-range"), "bytes 4-9/10");
+});
+
+test("un video nuevo se descarga completo y queda guardado", async () => {
+  const url = "https://files.catbox.moe/mdihqa.mp4";
+  const sw = loadWorker(async (req, init) => {
+    if (init && init.mode === "cors") return new Response("abcdef", { status: 200, headers: { "content-type": "video/mp4", "content-length": "6" } });
+    return new Response("partial", { status: 206 });
+  });
+  const event = await sw.dispatch("fetch", { request: sw.request(url, { destination: "video", headers: { range: "bytes=0-" } }) });
+  assert.equal((await event.response).status, 206);
+  const media = await sw.caches.open("amilcargit-media-v4");
+  assert.equal(await (await media.match(url)).text(), "abcdef");
+});
+
+test("un archivo demasiado grande no se guarda", async () => {
+  const url = "https://files.catbox.moe/big.mp4";
+  const sw = loadWorker(async (req, init) => {
+    if (init && init.mode === "cors") return new Response("x", { status: 200, headers: { "content-length": String(500 * 1024 * 1024) } });
+    return new Response("p", { status: 206 });
+  });
+  await sw.dispatch("fetch", { request: sw.request(url, { destination: "video", headers: { range: "bytes=0-" } }) });
+  const media = await sw.caches.open("amilcargit-media-v4");
+  assert.equal(await media.match(url), undefined);
+});
+
+test("todos los recursos externos del código están en la lista offline", () => {
+  const listed = read("data/offline-assets.ts");
+  const files = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (/\.(tsx?|css)$/.test(name)) files.push(path);
+    }
+  };
+  ["app", "components"].forEach((dir) => walk(resolve(root, dir)));
+  const missing = new Set();
+  for (const file of files) {
+    for (const [url] of readFileSync(file, "utf8").matchAll(/https:\/\/(?:files\.catbox\.moe|www\.image2url\.com)\/[^"'\s)`]+/g)) {
+      if (!listed.includes(url)) missing.add(url);
+    }
+  }
+  assert.deepEqual([...missing], [], "Agrega estas URLs a data/offline-assets.ts");
+});
+
+test("el service worker se registra solo en producción", () => {
+  const register = read("components/ServiceWorkerRegister.tsx");
+  assert.match(register, /NODE_ENV !== "production"/);
+  assert.match(register, /register\("\/sw\.js"/);
+});
