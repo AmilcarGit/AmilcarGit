@@ -183,22 +183,31 @@ button,a{-webkit-tap-highlight-color:transparent}
 .update-notice-primary{border:1px solid #8be8edb0;background:linear-gradient(100deg,#75e6ee2b,#b8a6ff2b);color:#f1fdff}
 .update-notice-later{border:1px solid #ffffff28;background:#ffffff08;color:#b8c5d2}
 .landing-links{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:34px}
-.channel-link{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:14px;overflow:hidden;padding:13px 22px 13px 16px;border-radius:999px;color:#f2fff7;text-decoration:none;box-shadow:0 0 34px #25d36640;animation:channel-in .9s 5.2s cubic-bezier(.16,.8,.2,1) both,channel-pulse 2.8s 6.2s ease-out infinite;transition:transform .25s,box-shadow .25s}
-.channel-link-glow{position:absolute;z-index:-2;inset:-160%;background:conic-gradient(from 0deg,transparent 0 62%,#25d366 78%,#c9ffdd 90%,transparent);animation:channel-spin 3.4s linear infinite}
-.channel-link:before{content:"";position:absolute;z-index:-1;inset:1.5px;border-radius:inherit;background:linear-gradient(110deg,#04130c,#0a2417 55%,#06150e)}
+.channel-link{--ch:#25d366;--ch-soft:#8ff0b5;--ch-ring:conic-gradient(from 0deg,transparent 0 62%,#25d366 78%,#c9ffdd 90%,transparent);--ch-bg:linear-gradient(110deg,#04130c,#0a2417 55%,#06150e);--ch-a:#25d36640;--ch-b:#25d36680;--ch-c:#25d36600;--ch-hover:#25d36666;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:14px;overflow:hidden;padding:13px 22px 13px 16px;border-radius:999px;color:#f2fff7;text-decoration:none;box-shadow:0 0 34px var(--ch-a);animation:channel-in .9s 5.2s cubic-bezier(.16,.8,.2,1) both,channel-pulse 2.8s 6.4s ease-out infinite;transition:transform .25s,box-shadow .25s}
+.channel-link-tiktok{--ch:#25f4ee;--ch-soft:#8ff9f5;--ch-ring:conic-gradient(from 0deg,transparent 0 50%,#25f4ee 64%,#fe2c55 82%,transparent);--ch-bg:linear-gradient(110deg,#050a12,#0b1320 55%,#10070f);--ch-a:#25f4ee38;--ch-b:#fe2c5580;--ch-c:#fe2c5500;--ch-hover:#25f4ee66}
+.channel-link-github{--ch:#d8c8ff;--ch-soft:#c4b2ff;--ch-ring:conic-gradient(from 0deg,transparent 0 58%,#8b6cff 74%,#ffffff 88%,transparent);--ch-bg:linear-gradient(110deg,#0a0716,#150f2a 55%,#0b0818);--ch-a:#8b6cff38;--ch-b:#8b6cff80;--ch-c:#8b6cff00;--ch-hover:#8b6cff66}
+.channel-link-glow{position:absolute;z-index:-2;inset:-160%;background:var(--ch-ring);animation:channel-spin 3.4s linear infinite}
+.channel-link:before{content:"";position:absolute;z-index:-1;inset:1.5px;border-radius:inherit;background:var(--ch-bg)}
 .channel-link:after{content:"";position:absolute;z-index:0;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff3d,transparent);transform:skewX(-20deg);animation:channel-shine 4.2s 7s ease-in-out infinite;pointer-events:none}
-.channel-link-icon{flex-shrink:0;width:30px;height:30px;fill:#25d366;filter:drop-shadow(0 0 9px #25d366aa)}
+.channel-link-icon{flex-shrink:0;width:30px;height:30px;fill:var(--ch);filter:drop-shadow(0 0 9px var(--ch))}
+.channel-link-tiktok .channel-link-icon{filter:drop-shadow(2px 1px 0 #fe2c55) drop-shadow(-2px -1px 0 #25f4ee)}
+.channel-link-github .channel-link-icon{animation:channel-float 3s ease-in-out infinite}
 .channel-link-text{display:flex;flex-direction:column;gap:3px;text-align:left}
-.channel-link-text small{font:500 8px 'DM Mono',monospace;letter-spacing:.2em;color:#8ff0b5}
+.channel-link-text small{font:500 8px 'DM Mono',monospace;letter-spacing:.2em;color:var(--ch-soft)}
 .channel-link-text strong{font-size:16px;font-weight:700;letter-spacing:-.01em}
-.channel-link b{font-size:18px;color:#9cf5b9;transition:transform .25s}
-.channel-link:hover,.channel-link:focus-visible{transform:translateY(-3px) scale(1.02);box-shadow:0 12px 48px #25d36666;outline:none}
+.channel-link b{font-size:18px;color:var(--ch-soft);transition:transform .25s}
+.channel-link:hover,.channel-link:focus-visible{transform:translateY(-3px) scale(1.02);box-shadow:0 12px 48px var(--ch-hover);outline:none}
 .channel-link:hover b,.channel-link:focus-visible b{transform:translate(3px,-3px)}
-.channel-link:hover .channel-link-icon{animation:channel-wiggle .6s ease}
+.channel-link-whatsapp:hover .channel-link-icon{animation:channel-wiggle .6s ease}
+.channel-link-tiktok:hover .channel-link-text strong,.channel-link-tiktok:focus-visible .channel-link-text strong{animation:channel-glitch .5s steps(2,end) 2}
+.channel-link-github:hover .channel-link-icon{animation:channel-tilt .7s ease}
 @keyframes channel-in{from{opacity:0;transform:translateY(22px) scale(.9);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes channel-spin{to{transform:rotate(360deg)}}
-@keyframes channel-pulse{0%{box-shadow:0 0 34px #25d36640,0 0 0 0 #25d36680}80%,100%{box-shadow:0 0 34px #25d36640,0 0 0 18px #25d36600}}
+@keyframes channel-pulse{0%{box-shadow:0 0 34px var(--ch-a),0 0 0 0 var(--ch-b)}80%,100%{box-shadow:0 0 34px var(--ch-a),0 0 0 18px var(--ch-c)}}
 @keyframes channel-shine{0%,55%{left:-60%}100%{left:150%}}
 @keyframes channel-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}60%{transform:rotate(12deg)}}
-@media(max-width:760px){.channel-link{padding:12px 18px 12px 14px}.channel-link-text strong{font-size:15px}}
-@media(prefers-reduced-motion:reduce){.channel-link,.channel-link-glow,.channel-link:after,.channel-link:hover .channel-link-icon{animation:none!important}}
+@keyframes channel-glitch{0%{text-shadow:2px 0 #fe2c55,-2px 0 #25f4ee;transform:translateX(-1px)}50%{text-shadow:-2px 1px #fe2c55,2px -1px #25f4ee;transform:translateX(1px)}100%{text-shadow:none;transform:none}}
+@keyframes channel-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes channel-tilt{0%,100%{transform:rotate(0) scale(1)}40%{transform:rotate(-16deg) scale(1.15)}70%{transform:rotate(10deg) scale(1.08)}}
+@media(max-width:760px){.channel-link{padding:12px 18px 12px 14px}.channel-link-text strong{font-size:15px}.landing-links{flex-direction:column;align-items:center}}
+@media(prefers-reduced-motion:reduce){.channel-link,.channel-link-glow,.channel-link:after,.channel-link-icon,.channel-link-text strong{animation:none!important}}
