@@ -4,14 +4,14 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://amilcargit.vercel.app"),
-  title: "AmilcarGit — Desarrollo independiente",
-  description: "Proyectos, bots y herramientas digitales creados por AmilcarGit.",
-  applicationName: "AmilcarGit",
+  title: "AMILCARGIT — Ideas que se convierten en código",
+  description: "Portafolio de AmilcarGit: bots, herramientas digitales e inteligencia artificial experimental.",
+  applicationName: "AMILCARGIT",
   openGraph: {
-    title: "AmilcarGit — Desarrollo independiente",
-    description: "Proyectos, bots y herramientas digitales.",
+    title: "AMILCARGIT — Ideas que se convierten en código",
+    description: "Bots, herramientas digitales e inteligencia artificial experimental.",
     url: "https://amilcargit.vercel.app",
-    siteName: "AmilcarGit",
+    siteName: "AMILCARGIT",
     locale: "es_PE",
     type: "website",
   },
@@ -20,16 +20,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#10110f",
+  themeColor: "#080b12",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <html lang="es">
-      <body><ServiceWorkerRegister />{children}</body>
-    </html>
-  );
+  return <html lang="es"><body><ServiceWorkerRegister />{children}</body></html>;
 }
