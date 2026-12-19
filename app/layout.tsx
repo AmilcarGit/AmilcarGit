@@ -34,5 +34,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es"><body><ServiceWorkerRegister />{children}</body></html>;
+  return <html lang="es"><body><ServiceWorkerRegister /><audio id="amilcargit-welcome-audio" src="https://www.image2url.com/r2/default/audio/1797692498517-13a7ddad-04dd-49de-87bc-779bedf828b0.mp3" loop preload="auto" />{children}</body></html>;
 }
