@@ -168,10 +168,6 @@ export default function InicioPage() {
       <div className={`music-dock ${musicOpen ? "music-dock-open" : ""}`}>
         {musicOpen && (
           <section className="music-panel" aria-label="Controles de música">
-            <video className="music-panel-video" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
-              <source src="https://files.catbox.moe/8mkz9x.mp4" type="video/mp4" />
-            </video>
-            <div className="music-panel-shade" aria-hidden="true" />
             <div className="music-panel-content">
               <div className="music-panel-heading">
                 <span className="music-live-dot" />
@@ -179,8 +175,11 @@ export default function InicioPage() {
                 <span className="music-equalizer" aria-hidden="true"><i /><i /><i /><i /><i /></span>
               </div>
               <button className="music-toggle" type="button" onClick={toggleMusic}>
-                <span>{musicPlaying ? "Ⅱ" : "▶"}</span>
-                {musicPlaying ? "PAUSAR MÚSICA" : "ACTIVAR MÚSICA"}
+                <video className="music-toggle-video" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
+                  <source src="https://files.catbox.moe/8mkz9x.mp4" type="video/mp4" />
+                </video>
+                <span className="music-toggle-shade" aria-hidden="true" />
+                <span className="music-toggle-content"><span>{musicPlaying ? "Ⅱ" : "▶"}</span>{musicPlaying ? "PAUSAR MÚSICA" : "ACTIVAR MÚSICA"}</span>
               </button>
               <div className="music-volume-row">
                 <label htmlFor="music-volume">VOLUMEN</label>
