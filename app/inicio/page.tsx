@@ -5,6 +5,7 @@ import SiteVisitCounter from "@/components/SiteVisitCounter";
 import ShareButton from "@/components/ShareButton";
 import MusicSearch from "@/components/MusicSearch";
 import ProjectCard from "@/components/ProjectCard";
+import ProjectDetail from "@/components/ProjectDetail";
 import { projects } from "@/data/projects";
 import { useDraggableDock } from "@/lib/use-draggable-dock";
 
@@ -37,6 +38,7 @@ const directLinks: DirectLink[] = [
 
 const featuredProject = projects.find((project) => project.slug === "yuibot-md");
 const PROJECT_VIDEO = "https://files.catbox.moe/68qtbw.mp4";
+const PROJECT_DETAIL_VIDEO = "https://files.catbox.moe/njy2zl.mp4";
 
 const welcomeText =
   "Sé bienvenid@ a mi página, donde encontrarás links directos y cosas que te pueden sorprender.";
@@ -44,6 +46,7 @@ const welcomeText =
 export default function InicioPage() {
   const letters = useMemo(() => Array.from(welcomeText), []);
   const [musicOpen, setMusicOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [volume, setVolume] = useState(35);
   const { dockStyle, dragging, handlers, consumeClick } = useDraggableDock(() => setMusicOpen(false));
@@ -175,8 +178,12 @@ export default function InicioPage() {
             <span>PROYECTOS</span>
             <h2 id="projects-title">Lo que estoy construyendo</h2>
           </div>
-          <ProjectCard project={featuredProject} video={PROJECT_VIDEO} />
+          <ProjectCard project={featuredProject} video={PROJECT_VIDEO} onOpen={() => setDetailOpen(true)} />
         </section>
+      )}
+
+      {detailOpen && featuredProject && (
+        <ProjectDetail project={featuredProject} video={PROJECT_DETAIL_VIDEO} onClose={() => setDetailOpen(false)} />
       )}
 
       <footer className="landing-footer">

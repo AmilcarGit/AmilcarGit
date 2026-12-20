@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { statusLabels, type Project } from "@/data/projects";
 
-type Props = { project: Project; video: string };
+type Props = { project: Project; video: string; onOpen?: () => void };
 
 const stagger = (index: number) => ({ "--i": index }) as CSSProperties;
 
 // Tarjeta de proyecto con video de fondo. Aparece al llegar a ella con scroll, el nombre se forma letra por letra,
 // el video solo se reproduce mientras se ve (ahorra batería y datos) y en pantallas con mouse se inclina al mover el cursor.
-export default function ProjectCard({ project, video }: Props) {
+export default function ProjectCard({ project, video, onOpen }: Props) {
   const cardRef = useRef<HTMLElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -85,11 +85,6 @@ export default function ProjectCard({ project, video }: Props) {
           </h3>
           <p className="project-card-description">{project.description}</p>
 
-          <ul className="project-card-highlights">
-            {project.highlights.map((item, index) => (
-              <li key={item} style={stagger(index)}>{item}</li>
-            ))}
-          </ul>
 
           <ul className="project-card-tags" aria-label="Tecnologías">
             {project.tags.map((tag, index) => (
@@ -98,8 +93,13 @@ export default function ProjectCard({ project, video }: Props) {
           </ul>
 
           <div className="project-card-actions">
+            {onOpen && (
+              <button type="button" className="project-card-button project-card-button-main" onClick={onOpen}>
+                VER · INSTALAR Y COMANDOS <b aria-hidden="true">→</b>
+              </button>
+            )}
             <a className="project-card-button" href={project.repo} target="_blank" rel="noopener noreferrer">
-              VER EN GITHUB <b aria-hidden="true">↗</b>
+              GITHUB <b aria-hidden="true">↗</b>
             </a>
             {project.demo && (
               <a className="project-card-button project-card-button-ghost" href={project.demo} target="_blank" rel="noopener noreferrer">

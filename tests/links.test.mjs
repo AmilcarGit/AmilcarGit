@@ -64,3 +64,16 @@ test("el fondo de /inicio queda fijo a la pantalla y no se estira con la página
   const css = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
   assert.match(css, /\.landing-background,\.landing-overlay,\.landing-noise\{position:fixed/);
 });
+
+test("vista de detalle de YuiBot: fondo propio, no toca el audio y queda debajo del círculo de música", () => {
+  const detail = readFileSync(resolve(process.cwd(), "components/ProjectDetail.tsx"), "utf8");
+  const page = readFileSync(resolve(process.cwd(), "app/inicio/page.tsx"), "utf8");
+  const css = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
+  assert.match(page, /files\.catbox\.moe\/njy2zl\.mp4/);
+  assert.match(page, /<ProjectDetail/);
+  assert.doesNotMatch(detail, /playTrack|getWelcomeAudio|lib\/audio|getElementById|\.pause\(/);
+  assert.match(css, /\.yd\{[^}]*z-index:25/);
+  const guide = readFileSync(resolve(process.cwd(), "data/yuibot-guide.ts"), "utf8");
+  for (const cmd of ["play", "serbot", "gacha", "kick"]) assert.ok(guide.includes(`"${cmd}"`), cmd);
+  assert.match(guide, /git clone https:\/\/github\.com\/AmilcarGit\/YuiBot-MD/);
+});
