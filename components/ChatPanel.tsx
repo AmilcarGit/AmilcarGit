@@ -62,7 +62,7 @@ function Inlines({ parts }: { parts: Inline[] }) {
   return (
     <>
       {parts.map((part, index) =>
-        part.kind === "bold" ? <strong key={index}>{part.text}</strong> : part.kind === "code" ? <code key={index}>{part.text}</code> : <Fragment key={index}>{part.text}</Fragment>,
+        part.kind === "bold" ? <strong key={index}>{part.text}</strong> : part.kind === "italic" ? <em key={index}>{part.text}</em> : part.kind === "code" ? <code key={index}>{part.text}</code> : <Fragment key={index}>{part.text}</Fragment>,
       )}
     </>
   );

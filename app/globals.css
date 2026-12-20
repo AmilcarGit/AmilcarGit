@@ -588,7 +588,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .menu-item span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .menu-item strong{font-size:14px}.menu-item small{color:#b9c6d6;font-size:11.5px;line-height:1.35}
 .menu-item b{color:#8be8ed;transition:transform .25s}.menu-item:hover b{transform:translateX(4px)}
-.wall-overlay{position:fixed;inset:0;z-index:27;background:radial-gradient(circle at 20% 0%,#2a1450ee,#04050cf5 60%);animation:yd-in .5s cubic-bezier(.16,.8,.2,1) both}
+.wall-overlay{position:fixed;inset:0;z-index:27;background:radial-gradient(circle at 20% 0%,#2a1450,#05060f 62%) #05060f;animation:yd-in .5s cubic-bezier(.16,.8,.2,1) both}
 .wall-overlay-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 110px;outline:none}
 .wall-overlay-scroll>.wall-section{padding-top:18px}
 .wall-overlay-back{padding:10px 15px;border:1px solid #8be8ed88;border-radius:999px;background:#05071099;color:#fff;font:600 10px 'DM Mono',monospace;letter-spacing:.14em;cursor:pointer}
@@ -599,7 +599,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){.menu-button,.menu-panel,.menu-panel:before,.menu-panel li,.menu-backdrop,.menu-item-hot:after,.menu-item-hot .menu-item-icon,.wall-overlay{animation:none!important;opacity:1!important;transform:none!important}}
 
 /* Chat con IA */
-.chat-overlay{position:fixed;inset:0;z-index:27;display:flex;flex-direction:column;padding:14px 14px 10px;background:radial-gradient(circle at 80% 0%,#3a1658ee,#04050cf7 60%);animation:yd-in .5s cubic-bezier(.16,.8,.2,1) both}
+.chat-overlay{position:fixed;inset:0;z-index:27;display:flex;flex-direction:column;padding:14px 14px 10px;background:radial-gradient(circle at 80% 0%,#3a1658,#05060f 62%) #05060f;animation:yd-in .5s cubic-bezier(.16,.8,.2,1) both}
 .chat-overlay>*{width:min(680px,100%);margin-left:auto;margin-right:auto}
 .chat-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px}
 .chat-title{display:flex;align-items:center;gap:10px;text-align:right}
@@ -654,3 +654,5 @@ button,a{-webkit-tap-highlight-color:transparent}
 .chat-msg{max-width:92%}
 @keyframes chat-shimmer{to{background-position:300% 0}}
 @media(prefers-reduced-motion:reduce){.chat-imgwait span,.chat-image img{animation:none!important}}
+
+.chat-rich em{color:#ffd9ec;font-style:italic}

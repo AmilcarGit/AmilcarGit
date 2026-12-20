@@ -91,6 +91,8 @@ test("el lector de Markdown separa bloques de código, listas y negritas sin HTM
   assert.deepEqual(blocks[0].lines.map((l) => l.bullet), [false, true, true]);
   assert.deepEqual(blocks[1], { type: "code", lang: "bash", text: "npm install" });
   assert.deepEqual(parseInline("a `b` **c**").map((p) => p.kind), ["text", "code", "text", "bold"]);
+  assert.deepEqual(parseInline("Prueba: *crea una imagen*.").map((p) => p.kind), ["text", "italic", "text"]);
+  assert.deepEqual(parseInline("2 * 3 * 4").map((p) => p.kind), ["text"]);
   // Bloque sin cerrar (mientras se escribe): se trata como código.
   assert.deepEqual(parseBlocks("```js\nconst a = 1")[0], { type: "code", lang: "js", text: "const a = 1" });
   // Una etiqueta HTML se queda como texto.
@@ -108,4 +110,6 @@ test("el chat tiene botón de copiar, modo imagen y ruta de imágenes con filtro
   assert.match(route, /MAX_BYTES/);
   assert.match(route, /status: 429|, 429\)/);
   assert.match(route, /waifudiff/);
+  assert.match(route, /pollinations/); // respaldo si el servicio del bot falla
+  assert.match(route, /safe=true/);
 });

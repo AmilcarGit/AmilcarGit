@@ -56,32 +56,49 @@ export async function POST(request: Request) {
   const english = await toEnglish(idea);
   if (isBlockedImagePrompt(english)) return fail("Esa imagen no la puedo crear. Prueba con otra idea 💜", 422);
 
-  try {
-    const upstream = await fetch(`${BASE}/waifudiff?q=${encodeURIComponent(buildImagePrompt(english))}`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(50_000),
-    });
-    if (!upstream.ok) throw new Error("upstream");
-    const type = upstream.headers.get("content-type") || "";
-
-    let bytes: ArrayBuffer | null = null;
-    let contentType = type;
-    if (/^image\/(png|jpe?g|webp|gif)/i.test(type)) {
-      bytes = await upstream.arrayBuffer();
-    } else {
-      const found = findImage(await upstream.json());
-      if (found.base64) {
-        bytes = Buffer.from(found.base64, "base64").buffer.slice(0) as ArrayBuffer;
-        contentType = "image/png";
-      } else if (found.url) {
-        const image = await fetch(found.url, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
-        contentType = image.headers.get("content-type") || "";
-        if (image.ok && /^image\/(png|jpe?g|webp|gif)/i.test(contentType)) bytes = await image.arrayBuffer();
+  const final = buildImagePrompt(english);
+  // 1) El servicio de tu bot (waifudiff). 2) Respaldo: Pollinations (generador gratuito de imágenes por URL).
+  const sources: { name: string; get: () => Promise<{ bytes: ArrayBuffer; type: string } | null> }[] = [
+    { name: "waifudiff", get: () => fromWaifu(final) },
+    { name: "pollinations", get: () => fromPollinations(final) },
+  ];
+  for (const source of sources) {
+    try {
+      const result = await source.get();
+      if (result && result.bytes.byteLength > 0 && result.bytes.byteLength <= MAX_BYTES) {
+        return new Response(result.bytes, {
+          headers: { "Content-Type": result.type, "X-Image-Source": source.name, "X-Prompt-Used": encodeURIComponent(english.slice(0, 200)), ...NO_STORE },
+        });
       }
+    } catch (error) {
+      console.error(`[ai-image] ${source.name} falló:`, error instanceof Error ? error.message : error);
     }
-    if (!bytes || bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES) throw new Error("bad image");
-    return new Response(bytes, { headers: { "Content-Type": contentType.split(";")[0], "X-Prompt-Used": encodeURIComponent(english.slice(0, 200)), ...NO_STORE } });
-  } catch {
-    return fail("No pude crear la imagen ahora. Inténtalo de nuevo en un rato.", 503);
   }
+  return fail("No pude crear la imagen ahora. Inténtalo de nuevo en un rato.", 503);
+}
+
+const IMAGE_TYPE = /^image\/(png|jpe?g|webp|gif)/i;
+
+async function fromWaifu(prompt: string) {
+  const upstream = await fetch(`${BASE}/waifudiff?q=${encodeURIComponent(prompt)}`, { cache: "no-store", signal: AbortSignal.timeout(25_000) });
+  const type = upstream.headers.get("content-type") || "";
+  if (IMAGE_TYPE.test(type)) return { bytes: await upstream.arrayBuffer(), type: type.split(";")[0] };
+  const payload = (await upstream.json().catch(() => null)) as { status?: unknown; message?: unknown } | null;
+  const found = findImage(payload);
+  if (found.base64) return { bytes: Buffer.from(found.base64, "base64").buffer.slice(0) as ArrayBuffer, type: "image/png" };
+  if (found.url) {
+    const image = await fetch(found.url, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+    const imageType = image.headers.get("content-type") || "";
+    if (image.ok && IMAGE_TYPE.test(imageType)) return { bytes: await image.arrayBuffer(), type: imageType.split(";")[0] };
+  }
+  throw new Error(`respuesta sin imagen (${upstream.status}) ${typeof payload?.message === "string" ? payload.message : ""}`);
+}
+
+async function fromPollinations(prompt: string) {
+  const base = process.env.IMAGE_FALLBACK_BASE || "https://image.pollinations.ai/prompt";
+  const url = `${base}/${encodeURIComponent(prompt)}?width=768&height=768&nologo=true&safe=true&seed=${Math.floor(Math.random() * 1_000_000)}`;
+  const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(30_000) });
+  const type = response.headers.get("content-type") || "";
+  if (!response.ok || !IMAGE_TYPE.test(type)) throw new Error(`HTTP ${response.status} ${type}`);
+  return { bytes: await response.arrayBuffer(), type: type.split(";")[0] };
 }
