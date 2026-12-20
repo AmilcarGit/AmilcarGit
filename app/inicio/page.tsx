@@ -7,6 +7,9 @@ import MusicSearch from "@/components/MusicSearch";
 import ProjectCard from "@/components/ProjectCard";
 import ProjectDetail from "@/components/ProjectDetail";
 import TouchSparks from "@/components/TouchSparks";
+import AboutSection from "@/components/AboutSection";
+import QrCard from "@/components/QrCard";
+import { commandGroups } from "@/data/yuibot-guide";
 import { projects } from "@/data/projects";
 import { useDraggableDock } from "@/lib/use-draggable-dock";
 
@@ -39,6 +42,7 @@ const directLinks: DirectLink[] = [
 
 const featuredProject = projects.find((project) => project.slug === "yuibot-md");
 const PROJECT_VIDEO = "https://files.catbox.moe/68qtbw.mp4";
+const COMMAND_COUNT = commandGroups.reduce((sum, group) => sum + group.commands.length, 0);
 const PROJECT_DETAIL_VIDEO = "https://files.catbox.moe/njy2zl.mp4";
 
 const welcomeText =
@@ -169,9 +173,11 @@ export default function InicioPage() {
           ))}
           <ShareButton animationDelay={`${5.2 + directLinks.length * 0.45}s, ${6.4 + directLinks.length * 0.45}s`} />
         </nav>
-        <a className="projects-hint" href="#proyectos">PROYECTOS <b aria-hidden="true">↓</b></a>
+        <a className="projects-hint" href="#sobre-mi">SOBRE MÍ Y PROYECTOS <b aria-hidden="true">↓</b></a>
         <span className="landing-bottom-mark" aria-hidden="true">✦</span>
       </section>
+
+      <AboutSection links={directLinks} projectCount={projects.length} commandCount={COMMAND_COUNT} />
 
       {featuredProject && (
         <section className="projects-section" id="proyectos" aria-labelledby="projects-title">
@@ -182,6 +188,8 @@ export default function InicioPage() {
           <ProjectCard project={featuredProject} video={PROJECT_VIDEO} onOpen={() => setDetailOpen(true)} />
         </section>
       )}
+
+      <QrCard />
 
       {detailOpen && featuredProject && (
         <ProjectDetail project={featuredProject} video={PROJECT_DETAIL_VIDEO} onClose={() => setDetailOpen(false)} />

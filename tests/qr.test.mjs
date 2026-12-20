@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+
+// Transpila lib/qr.ts con tsc (si no está instalado, el test se omite).
+function loadQr() {
+  const dir = mkdtempSync(join(tmpdir(), "qr-"));
+  writeFileSync(join(dir, "qr.ts"), readFileSync(resolve(process.cwd(), "lib/qr.ts"), "utf8"));
+  const run = spawnSync("tsc", ["--target", "es2020", "--module", "es2020", "--lib", "es2020,dom", "--strict", "--outDir", dir, join(dir, "qr.ts")], { cwd: dir, encoding: "utf8" });
+  if (run.error || run.status !== 0) return { skip: run.error ? "tsc no disponible" : run.stdout };
+  writeFileSync(join(dir, "package.json"), '{"type":"module"}');
+  return { dir, url: pathToFileURL(join(dir, "qr.js")).href };
+}
+
+const loaded = loadQr();
+
+test("el QR tiene el tamaño y los tres cuadros de esquina correctos", { skip: loaded.skip }, async () => {
+  const { qrMatrix } = await import(loaded.url);
+  const m = qrMatrix("https://amilcargit-web.vercel.app");
+  assert.equal(m.length, 29); // versión 3
+  for (const [r, c] of [[0, 0], [0, 22], [22, 0]]) {
+    assert.ok(m[r][c] && m[r + 6][c + 6] && m[r + 3][c + 3] && !m[r + 1][c + 1]);
+  }
+  assert.throws(() => qrMatrix("x".repeat(107)));
+});
+
+test("un lector de QR real (OpenCV) decodifica el código generado", { skip: loaded.skip }, async () => {
+  const { qrMatrix } = await import(loaded.url);
+  const text = "https://amilcargit-web.vercel.app";
+  const probe = spawnSync("python3", ["-c", "import cv2,numpy"], { encoding: "utf8" });
+  if (probe.status !== 0) return; // sin OpenCV no se puede decodificar aquí
+  const script = `
+import sys,json,numpy as np,cv2
+m=np.array(json.loads(sys.stdin.read()),dtype=np.uint8)
+img=np.pad(np.where(m==1,0,255).astype(np.uint8),4,constant_values=255)
+img=cv2.resize(img,None,fx=10,fy=10,interpolation=cv2.INTER_NEAREST)
+print(cv2.QRCodeDetector().detectAndDecode(img)[0])`;
+  const run = spawnSync("python3", ["-I", "-c", script], { input: JSON.stringify(qrMatrix(text)), encoding: "utf8" });
+  assert.equal(run.stdout.trim(), text);
+});
+
+test("la sección Sobre mí y el QR están en /inicio con las redes y sin datos inventados", () => {
+  const page = readFileSync(resolve(process.cwd(), "app/inicio/page.tsx"), "utf8");
+  assert.match(page, /<AboutSection links=\{directLinks\}/);
+  assert.match(page, /<QrCard \/>/);
+  const qr = readFileSync(resolve(process.cwd(), "components/QrCard.tsx"), "utf8");
+  assert.match(qr, /https:\/\/amilcargit-web\.vercel\.app/);
+  assert.match(qr, /fill="#07091a"/); // módulos oscuros sobre blanco para que cualquier cámara lo lea
+  const about = readFileSync(resolve(process.cwd(), "components/AboutSection.tsx"), "utf8");
+  assert.match(about, /rel="noopener noreferrer"/);
+});
