@@ -86,5 +86,19 @@ test("galería de fondos: solo videos propios, carga solo lo visible y no pasa p
   const gallery = readFileSync(resolve(process.cwd(), "components/WallpaperGallery.tsx"), "utf8");
   assert.match(gallery, /IntersectionObserver/);
   assert.match(gallery, /\{visible && \(/);
-  assert.match(readFileSync(resolve(process.cwd(), "app/inicio/page.tsx"), "utf8"), /<WallpaperGallery \/>/);
+  assert.match(readFileSync(resolve(process.cwd(), "components/MenuDrawer.tsx"), "utf8"), /<WallpaperGallery \/>/);
+});
+
+test("menú de 3 rayitas: botón en el encabezado, panel dentro de la página (debajo del círculo de música) y fondos fuera de la página principal", () => {
+  const page = readFileSync(resolve(process.cwd(), "app/inicio/page.tsx"), "utf8");
+  const css = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
+  assert.match(page, /className="menu-button"/);
+  assert.match(page, /<MenuDrawer /);
+  assert.doesNotMatch(page, /<WallpaperGallery/); // ya no está suelta en la página principal
+  assert.match(css, /\.menu-layer\{[^}]*z-index:27/);
+  assert.match(css, /\.wall-overlay\{[^}]*z-index:27/);
+  const drawer = readFileSync(resolve(process.cwd(), "components/MenuDrawer.tsx"), "utf8");
+  assert.match(drawer, /<WallpaperGallery \/>/);
+  assert.doesNotMatch(drawer, /createPortal/);
+  assert.match(readFileSync(resolve(process.cwd(), "lib/use-back-close.ts"), "utf8"), /popstate/);
 });

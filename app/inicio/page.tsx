@@ -10,13 +10,15 @@ import AboutSection from "@/components/AboutSection";
 import { commandGroups } from "@/data/yuibot-guide";
 import { projects } from "@/data/projects";
 import { useDraggableDock } from "@/lib/use-draggable-dock";
+import { useBackClose } from "@/lib/use-back-close";
+import type { Layer } from "@/components/MenuDrawer";
 
 
 // Se cargan solo cuando hacen falta (buscador de música al abrir el panel, guía de YuiBot al tocar VER, QR al bajar).
 const MusicSearch = dynamic(() => import("@/components/MusicSearch"));
 const ProjectDetail = dynamic(() => import("@/components/ProjectDetail"));
 const QrCard = dynamic(() => import("@/components/QrCard"));
-const WallpaperGallery = dynamic(() => import("@/components/WallpaperGallery"));
+const MenuDrawer = dynamic(() => import("@/components/MenuDrawer"));
 
 type DirectLink = { id: "whatsapp" | "tiktok" | "github"; href: string; label: string; title: string; icon: string };
 
@@ -56,6 +58,12 @@ export default function InicioPage() {
   const letters = useMemo(() => Array.from(welcomeText), []);
   const [musicOpen, setMusicOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [layer, setLayer] = useState<Layer>(null);
+  const closeLayer = useBackClose(layer !== null, () => setLayer(null));
+  const goTo = (id: string) => {
+    closeLayer();
+    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+  };
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [volume, setVolume] = useState(35);
   const { dockStyle, dragging, handlers, consumeClick } = useDraggableDock(() => setMusicOpen(false));
@@ -72,6 +80,7 @@ export default function InicioPage() {
     const timer = window.setTimeout(() => {
       void import("@/components/ProjectDetail");
       void import("@/components/MusicSearch");
+      void import("@/components/MenuDrawer");
     }, 4000);
     return () => window.clearTimeout(timer);
   }, []);
@@ -148,7 +157,12 @@ export default function InicioPage() {
           <span>A<span>.</span></span>
           <b>AMILCARGIT</b>
         </a>
-        <SiteVisitCounter />
+        <div className="landing-header-right">
+          <SiteVisitCounter />
+          <button type="button" className="menu-button" aria-label="Abrir menú" aria-haspopup="dialog" onClick={() => setLayer("menu")}>
+            <i /><i /><i />
+          </button>
+        </div>
       </header>
 
       <section className="landing-center" aria-labelledby="landing-title">
@@ -209,9 +223,9 @@ export default function InicioPage() {
         </section>
       )}
 
-      <WallpaperGallery />
-
       <QrCard />
+
+      {layer && <MenuDrawer layer={layer} onClose={closeLayer} onOpenWall={() => setLayer("wall")} onGo={goTo} />}
 
       {detailOpen && featuredProject && (
         <ProjectDetail project={featuredProject} video={PROJECT_DETAIL_VIDEO} onClose={() => setDetailOpen(false)} />
