@@ -66,3 +66,14 @@ test("SEO: sitemap y robots usan el dominio real y solo páginas que existen", (
   assert.match(layout, /application\/ld\+json/);
   assert.match(layout, /GOOGLE_SITE_VERIFICATION/);
 });
+
+test("bienvenida: ENTRAR llamativo, saludo en el reloj y frase del día estable", () => {
+  const page = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
+  assert.match(page, /<DailyPhrase \/>/);
+  assert.match(page, /welcome-cta-glow/);
+  const clock = readFileSync(resolve(process.cwd(), "components/AnimatedClock.tsx"), "utf8");
+  assert.match(clock, /greetingFor/);
+  assert.match(clock, /clock-greeting/);
+  const phrases = readFileSync(resolve(process.cwd(), "data/phrases.ts"), "utf8");
+  assert.match(phrases, /America\/Lima/);
+});

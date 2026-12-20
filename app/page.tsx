@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import SiteVisitCounter from "@/components/SiteVisitCounter";
 import AnimatedClock from "@/components/AnimatedClock";
+import DailyPhrase from "@/components/DailyPhrase";
 import { playTrack } from "@/lib/audio";
 
 export default function Home() {
@@ -116,13 +117,14 @@ export default function Home() {
           <p className="welcome-description">
             Ideas, creatividad y tecnología en un solo lugar.
           </p>
+          <DailyPhrase />
           <button
-            className="welcome-cta"
+            className={`welcome-cta ${showEyes ? "is-launching" : ""}`}
             type="button"
             onClick={playEntrance}
             disabled={showEyes}
           >
-            <span>ENTRAR</span><b>↗</b>
+            <span className="welcome-cta-glow" aria-hidden="true" /><span className="welcome-cta-label">ENTRAR</span><b aria-hidden="true">↗</b>
           </button>
         </div>
       </section>

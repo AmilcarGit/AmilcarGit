@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { greetingFor } from "@/data/phrases";
 
 export default function AnimatedClock() {
   const [now, setNow] = useState<Date | null>(null);
@@ -39,6 +40,7 @@ export default function AnimatedClock() {
       }).format(now))
     : 0;
 
+  const greeting = now ? greetingFor(now) : null;
   const milliseconds = now ? now.getMilliseconds() : 0;
   const progress = ((seconds + milliseconds / 1000) / 60) * 360;
 
@@ -60,6 +62,7 @@ export default function AnimatedClock() {
         </span>
       </div>
       <div className="welcome-clock-date">
+        {greeting && <b className="clock-greeting" key={greeting.text}><i aria-hidden="true">{greeting.icon}</i> {greeting.text}</b>}
         <strong>{date}</strong>
         <span>TRUJILLO · PERÚ</span>
       </div>
@@ -82,11 +85,15 @@ export default function AnimatedClock() {
         .welcome-clock-date{display:flex;flex-direction:column;gap:4px;min-width:92px}
         .welcome-clock-date strong{font:600 9px 'DM Mono',monospace;letter-spacing:.02em;text-transform:capitalize;color:#e8f8ff;white-space:nowrap}
         .welcome-clock-date span{font:500 7px 'DM Mono',monospace;letter-spacing:.14em;color:#9cb6cc}
+        .clock-greeting{display:inline-flex;align-items:center;gap:5px;width:max-content;padding:2px 8px;border-radius:999px;background:linear-gradient(100deg,rgba(255,111,174,.22),rgba(139,232,237,.2));color:#fff;font:600 8px 'DM Mono',monospace;letter-spacing:.08em;animation:clock-greet-in .7s cubic-bezier(.2,1.4,.4,1) both}
+        .clock-greeting i{font-style:normal;color:#ffd98a;display:inline-block;animation:clock-greet-icon 4s ease-in-out infinite}
+        @keyframes clock-greet-in{from{opacity:0;transform:translateY(6px) scale(.8)}to{opacity:1;transform:none}}
+        @keyframes clock-greet-icon{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(18deg) scale(1.2)}}
         @keyframes clock-orbit-spin{to{transform:rotate(360deg)}}
         @keyframes clock-core-pulse{0%,100%{opacity:.35;transform:scale(.94)}50%{opacity:.9;transform:scale(1.04)}}
         @media(max-width:760px){.welcome-top-tools{gap:7px}.welcome-clock{gap:7px;padding:5px 7px;border-radius:13px}.welcome-clock-core{width:45px;height:45px}.clock-center{width:31px;height:31px}.clock-time{font-size:6px}.welcome-clock-date{min-width:76px}.welcome-clock-date strong{font-size:8px}.welcome-clock-date span{font-size:6px}}
         @media(max-width:390px){.welcome-clock-date span{display:none}.welcome-clock{gap:5px;padding:4px 6px}.welcome-clock-core{width:40px;height:40px}.clock-center{width:28px;height:28px}.welcome-clock-date{min-width:68px}}
-        @media(prefers-reduced-motion:reduce){.clock-orbit-outer,.clock-orbit-inner,.clock-center-glow{animation:none}}
+        @media(prefers-reduced-motion:reduce){.clock-orbit-outer,.clock-orbit-inner,.clock-center-glow,.clock-greeting,.clock-greeting i{animation:none}}
       `}</style>
     </div>
   );
