@@ -54,3 +54,58 @@ test("la ruta /api/ai prueba Gemini y luego GPT-4, con tiempo límite y sin expo
   assert.match(panel, /fetch\("\/api\/ai"/);
   assert.match(readFileSync(resolve(process.cwd(), "components/MenuDrawer.tsx"), "utf8"), /Chat con IA/);
 });
+
+function loadFile(name) {
+  const dir = mkdtempSync(join(tmpdir(), "ai2-"));
+  writeFileSync(join(dir, `${name}.ts`), readFileSync(resolve(process.cwd(), `lib/${name}.ts`), "utf8"));
+  const run = spawnSync("tsc", ["--target", "es2020", "--module", "es2020", "--lib", "es2020,dom", "--strict", "--outDir", dir, join(dir, `${name}.ts`)], { cwd: dir, encoding: "utf8" });
+  if (run.error || run.status !== 0) return { skip: run.error ? "tsc no disponible" : run.stdout };
+  writeFileSync(join(dir, "package.json"), '{"type":"module"}');
+  return { url: pathToFileURL(join(dir, `${name}.js`)).href };
+}
+const md = loadFile("markdown-lite");
+
+test("detecta pedidos de imagen en español y por comando", { skip: loaded.skip }, async () => {
+  const { detectImageRequest } = await import(loaded.url);
+  assert.equal(detectImageRequest("Crea una imagen de un gato astronauta"), "un gato astronauta");
+  assert.equal(detectImageRequest("dibújame un dragón azul"), "dragón azul");
+  assert.equal(detectImageRequest("dibuja un castillo"), "castillo");
+  assert.equal(detectImageRequest("genera una waifu con cabello azul"), "cabello azul");
+  assert.equal(detectImageRequest("/imagen un castillo en las nubes"), "un castillo en las nubes");
+  assert.equal(detectImageRequest("¿Cómo creo una imagen en Photoshop?"), null);
+  assert.equal(detectImageRequest("hola"), null);
+});
+
+test("el filtro de imágenes bloquea contenido sexual o violento y deja pasar ideas normales", { skip: loaded.skip }, async () => {
+  const { isBlockedImagePrompt, buildImagePrompt } = await import(loaded.url);
+  for (const bad of ["chica desnuda", "waifu NSFW", "hentai", "escena de gore", "loli", "naked girl", "erótico"]) assert.equal(isBlockedImagePrompt(bad), true, bad);
+  for (const ok of ["un gato astronauta", "paisaje de montañas con neón", "waifu con cabello azul y kimono"]) assert.equal(isBlockedImagePrompt(ok), false, ok);
+  assert.match(buildImagePrompt("a cat"), /safe for work/);
+});
+
+test("el lector de Markdown separa bloques de código, listas y negritas sin HTML", { skip: md.skip }, async () => {
+  const { parseBlocks, parseInline } = await import(md.url);
+  const blocks = parseBlocks("Hola **mundo** 👋\n- uno\n- dos\n\n```bash\nnpm install\n```\nListo `ok`");
+  assert.equal(blocks.length, 3);
+  assert.equal(blocks[0].type, "text");
+  assert.deepEqual(blocks[0].lines.map((l) => l.bullet), [false, true, true]);
+  assert.deepEqual(blocks[1], { type: "code", lang: "bash", text: "npm install" });
+  assert.deepEqual(parseInline("a `b` **c**").map((p) => p.kind), ["text", "code", "text", "bold"]);
+  // Bloque sin cerrar (mientras se escribe): se trata como código.
+  assert.deepEqual(parseBlocks("```js\nconst a = 1")[0], { type: "code", lang: "js", text: "const a = 1" });
+  // Una etiqueta HTML se queda como texto.
+  assert.equal(parseInline("<img src=x onerror=alert(1)>")[0].text, "<img src=x onerror=alert(1)>");
+});
+
+test("el chat tiene botón de copiar, modo imagen y ruta de imágenes con filtro y límite", () => {
+  const panel = readFileSync(resolve(process.cwd(), "components/ChatPanel.tsx"), "utf8");
+  assert.match(panel, /COPIAR RESPUESTA/);
+  assert.match(panel, /navigator\.clipboard\.writeText/);
+  assert.match(panel, /fetch\("\/api\/ai-image"/);
+  assert.doesNotMatch(panel, /dangerouslySetInnerHTML|zorvyn/);
+  const route = readFileSync(resolve(process.cwd(), "app/api/ai-image/route.ts"), "utf8");
+  assert.match(route, /isBlockedImagePrompt/);
+  assert.match(route, /MAX_BYTES/);
+  assert.match(route, /status: 429|, 429\)/);
+  assert.match(route, /waifudiff/);
+});

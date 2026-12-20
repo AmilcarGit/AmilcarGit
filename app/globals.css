@@ -622,10 +622,35 @@ button,a{-webkit-tap-highlight-color:transparent}
 .chat-form{display:flex;gap:8px;padding-top:6px}
 .chat-form input{flex:1;min-width:0;padding:14px 16px;border:1px solid #ffffff33;border-radius:16px;background:#0a0e1acc;color:#fff;font-size:16px;outline:none}
 .chat-form input:focus{border-color:#8be8ed;box-shadow:0 0 24px #8be8ed33}
-.chat-form button{flex:none;width:52px;border:0;border-radius:16px;background:linear-gradient(120deg,#8be8ed,#9b7dff);color:#05070f;font-size:18px;cursor:pointer;transition:transform .2s,opacity .2s}
+.chat-form button{flex:none;width:52px;border:0;border-radius:16px;color:#05070f;font-size:18px;cursor:pointer;transition:transform .2s,opacity .2s}
 .chat-form button:disabled{opacity:.4;cursor:not-allowed}.chat-form button:not(:disabled):active{transform:scale(.9)}
 .chat-note{margin:8px auto 70px;color:#8795a8;font-size:10.5px;line-height:1.4;text-align:center}
 .menu-item-chat{border-color:#8be8ed99;background:linear-gradient(100deg,#8be8ed26,#9b7dff1f)}
 @keyframes chat-dot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-5px);opacity:1}}
 @keyframes chat-orb-think{0%,100%{transform:scale(1);box-shadow:0 0 22px #8be8ed88}50%{transform:scale(1.18);box-shadow:0 0 38px #ff6fae}}
 @media(prefers-reduced-motion:reduce){.chat-overlay,.chat-msg,.chat-orb,.chat-typing i,.chat-suggestions button{animation:none!important;opacity:1!important;transform:none!important}}
+
+/* Chat: formato, código, copiar e imágenes */
+.chat-rich p{margin:0 0 8px;white-space:pre-wrap}.chat-rich p:last-child{margin-bottom:0}
+.chat-rich ul{margin:0 0 8px;padding-left:20px}.chat-rich li{margin:2px 0}
+.chat-rich strong{color:#fff}.chat-rich code{padding:1px 6px;border-radius:6px;background:#ffffff1c;font:500 .9em 'DM Mono',monospace;color:#bff6ff}
+.chat-code{margin:8px 0;overflow:hidden;border:1px solid #8be8ed55;border-radius:12px;background:#03060ced}
+.chat-code-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;background:#0b1020;color:#9fb0c3;font:500 9px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
+.chat-code pre{margin:0;padding:12px;overflow-x:auto;font:500 12.5px/1.65 'DM Mono',monospace;color:#bff6d6;white-space:pre}
+.chat-code pre code{padding:0;background:none;color:inherit;font:inherit}
+.chat-copy{padding:5px 10px;border:1px solid #8be8ed77;border-radius:8px;background:transparent;color:#bff6ff;font:600 9px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer;transition:background .2s,transform .2s}
+.chat-copy:hover{background:#8be8ed26}.chat-copy:active{transform:scale(.94)}.chat-copy.is-done{background:#8be8ed;color:#05070f}
+.chat-meta{display:flex;align-items:center;gap:10px;margin-top:8px}.chat-meta small{margin:0}
+.chat-copy-whole{padding:4px 9px;font-size:8.5px;border-color:#ffffff30;color:#b9c6d6}
+.chat-image{margin:8px 0 0}.chat-image img{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:14px;background:#050710;animation:yd-pop .6s cubic-bezier(.2,1.2,.4,1) both}
+.chat-image figcaption{display:flex;gap:8px;margin-top:8px}
+.chat-image a,.chat-image button{flex:1;padding:9px;border:1px solid #8be8ed77;border-radius:10px;background:#8be8ed1a;color:#fff;font:600 9.5px 'DM Mono',monospace;letter-spacing:.1em;text-align:center;text-decoration:none;cursor:pointer}
+.chat-imgwait{display:flex;align-items:center;gap:12px}
+.chat-imgwait span{flex:none;width:46px;height:46px;border-radius:14px;background:linear-gradient(120deg,#ff6fae,#8be8ed,#b8a6ff,#ff6fae);background-size:300% 100%;animation:chat-shimmer 1.4s linear infinite}
+.chat-imgwait p{margin:0}.chat-imgwait small{display:block;margin-top:3px;color:#9fb0c3;font-size:11px}
+.chat-form .chat-mode{width:48px;background:#ffffff12;border:1px solid #ffffff33;font-size:19px}
+.chat-form .chat-mode.is-on{background:linear-gradient(120deg,#ff6fae,#b8a6ff);border-color:transparent;box-shadow:0 0 22px #ff6fae66}
+.chat-form .chat-send{background:linear-gradient(120deg,#8be8ed,#9b7dff)}
+.chat-msg{max-width:92%}
+@keyframes chat-shimmer{to{background-position:300% 0}}
+@media(prefers-reduced-motion:reduce){.chat-imgwait span,.chat-image img{animation:none!important}}
