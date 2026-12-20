@@ -74,7 +74,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 
 /* Second page: responsive video backgrounds and letter-by-letter reveal */
 .landing-page{position:relative;isolation:isolate;display:flex;min-height:100svh;flex-direction:column;overflow:hidden;padding:28px clamp(20px,6vw,84px) 22px;background:#050711;color:#f7f8ff}
-.landing-background,.landing-overlay,.landing-noise{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* Fijos a la pantalla: si fueran "absolute" se estirarían por toda la página (ahora más larga) y el video se vería ampliado. */
+.landing-background,.landing-overlay,.landing-noise{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .landing-background{z-index:-3;object-fit:cover}
 .landing-background-mobile{display:none}
 .landing-overlay{z-index:-2;background:linear-gradient(180deg,rgba(3,5,13,.48),rgba(3,5,13,.3) 45%,rgba(3,5,13,.72)),linear-gradient(90deg,rgba(3,5,13,.3),transparent 50%,rgba(3,5,13,.28))}

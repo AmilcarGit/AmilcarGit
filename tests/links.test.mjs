@@ -59,3 +59,8 @@ test("/inicio muestra la tarjeta animada de YuiBot-MD con el video de fondo", ()
   assert.match(card, /rel="noopener noreferrer"/);
   assert.match(readFileSync(resolve(process.cwd(), "data/projects.ts"), "utf8"), /https:\/\/github\.com\/AmilcarGit\/YuiBot-MD/);
 });
+
+test("el fondo de /inicio queda fijo a la pantalla y no se estira con la página", () => {
+  const css = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
+  assert.match(css, /\.landing-background,\.landing-overlay,\.landing-noise\{position:fixed/);
+});
