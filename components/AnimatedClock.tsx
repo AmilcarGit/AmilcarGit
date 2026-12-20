@@ -3,54 +3,90 @@
 import { useEffect, useState } from "react";
 
 export default function AnimatedClock() {
-  const [time, setTime] = useState<string>("--:--:--");
-  const [date, setDate] = useState<string>("");
+  const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    const update = () => {
-      const now = new Date();
-      setTime(new Intl.DateTimeFormat("es-PE", {
-        timeZone: "America/Lima", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
-      }).format(now));
-      setDate(new Intl.DateTimeFormat("es-PE", {
-        timeZone: "America/Lima", weekday: "short", day: "2-digit", month: "short",
-      }).format(now).replace(/\\.$/, ""));
-    };
+    const update = () => setNow(new Date());
     update();
-    const interval = window.setInterval(update, 1000);
+    const interval = window.setInterval(update, 100);
     return () => window.clearInterval(interval);
   }, []);
 
+  const time = now
+    ? new Intl.DateTimeFormat("es-PE", {
+        timeZone: "America/Lima",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      }).format(now)
+    : "--:--:--";
+
+  const date = now
+    ? new Intl.DateTimeFormat("es-PE", {
+        timeZone: "America/Lima",
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        timeZoneName: "short",
+      }).format(now)
+    : "HORA DE PERÚ";
+
+  const seconds = now
+    ? Number(new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Lima",
+        second: "2-digit",
+      }).format(now))
+    : 0;
+
+  const milliseconds = now ? now.getMilliseconds() : 0;
+  const progress = ((seconds + milliseconds / 1000) / 60) * 360;
+
   return (
     <div className="welcome-clock" aria-label={`Hora de Perú: ${time}`}>
-      <span className="welcome-clock-face" aria-hidden="true">
-        <span className="welcome-clock-hand welcome-clock-hour" />
-        <span className="welcome-clock-hand welcome-clock-minute" />
-        <span className="welcome-clock-hand welcome-clock-second" />
-        <span className="welcome-clock-pin" />
-      </span>
-      <span className="welcome-clock-info">
-        <strong>{time}</strong>
-        <small>{date || "HORA DE PERÚ"}</small>
-      </span>
+      <div
+        className="welcome-clock-core"
+        style={{ "--clock-progress": `${progress}deg` } as React.CSSProperties}
+        aria-hidden="true"
+      >
+        <span className="clock-orbit clock-orbit-outer" />
+        <span className="clock-orbit clock-orbit-inner" />
+        <span className="clock-energy-ring" />
+        <span className="clock-energy-dot" />
+        <span className="clock-center">
+          <span className="clock-center-glow" />
+          <span className="clock-time">{time}</span>
+          <span className="clock-live-label"><i /> HORA LOCAL</span>
+        </span>
+      </div>
+      <div className="welcome-clock-date">
+        <strong>{date}</strong>
+        <span>TRUJILLO · PERÚ</span>
+      </div>
       <style>{`
         .welcome-top-tools{display:flex;align-items:center;gap:clamp(12px,2vw,24px)}
-        .welcome-clock{display:flex;align-items:center;gap:9px;color:#eafaff;padding:7px 10px;border:1px solid #8be8ed45;border-radius:12px;background:rgba(7,17,29,.24);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 0 22px #8be8ed12}
-        .welcome-clock-face{position:relative;display:block;width:27px;height:27px;flex:none;border:1.5px solid #8be8edc9;border-radius:50%;box-shadow:0 0 12px #8be8ed45,inset 0 0 8px #8be8ed18}
-        .welcome-clock-face:before,.welcome-clock-face:after{content:"";position:absolute;background:#8be8ed80;border-radius:2px}
-        .welcome-clock-face:before{width:1px;height:3px;left:12px;top:2px}.welcome-clock-face:after{width:3px;height:1px;right:2px;top:12px}
-        .welcome-clock-hand{position:absolute;left:50%;bottom:50%;display:block;width:1.5px;border-radius:2px;background:#dffcff;transform-origin:50% 100%}
-        .welcome-clock-hour{height:7px;transform:translateX(-50%) rotate(35deg)}
-        .welcome-clock-minute{height:9px;transform:translateX(-50%) rotate(145deg);background:#8be8ed}
-        .welcome-clock-second{height:10px;transform:translateX(-50%) rotate(0);background:#b8a6ff;animation:welcome-clock-tick 60s steps(60,end) infinite}
-        .welcome-clock-pin{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 6px #8be8ed}
-        .welcome-clock-info{display:flex;flex-direction:column;gap:2px;min-width:62px}
-        .welcome-clock-info strong{font:600 11px 'DM Mono',monospace;letter-spacing:.08em;color:#f3fdff;font-variant-numeric:tabular-nums}
-        .welcome-clock-info small{font:8px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#9eb4c5;white-space:nowrap}
-        @keyframes welcome-clock-tick{from{transform:translateX(-50%) rotate(0)}to{transform:translateX(-50%) rotate(360deg)}}
-        @media(max-width:760px){.welcome-top-tools{gap:7px}.welcome-clock{gap:6px;padding:5px 7px}.welcome-clock-face{width:23px;height:23px}.welcome-clock-info{min-width:55px}.welcome-clock-info strong{font-size:10px}.welcome-clock-info small{font-size:7px}}
-        @media(max-width:390px){.welcome-clock-info small{display:none}.welcome-clock{padding:5px}.welcome-top-tools{gap:6px}}
-        @media(prefers-reduced-motion:reduce){.welcome-clock-second{animation:none}}
+        .welcome-clock{display:flex;align-items:center;gap:11px;color:#eafaff;padding:7px 11px;border:1px solid rgba(119,225,255,.25);border-radius:16px;background:linear-gradient(135deg,rgba(5,16,34,.48),rgba(17,10,39,.34));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 24px rgba(47,197,255,.09),inset 0 0 18px rgba(134,111,255,.06)}
+        .welcome-clock-core{--clock-progress:0deg;position:relative;width:54px;height:54px;flex:none;border-radius:50%;display:grid;place-items:center;isolation:isolate;filter:drop-shadow(0 0 8px rgba(65,210,255,.24))}
+        .clock-orbit{position:absolute;inset:2px;border-radius:50%;pointer-events:none}
+        .clock-orbit-outer{border:1px solid rgba(100,225,255,.48);box-shadow:0 0 9px rgba(73,208,255,.2),inset 0 0 8px rgba(73,208,255,.12);animation:clock-orbit-spin 18s linear infinite}
+        .clock-orbit-outer:before,.clock-orbit-outer:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#b9f8ff;box-shadow:0 0 8px #56dfff}
+        .clock-orbit-outer:before{top:5px;left:8px}.clock-orbit-outer:after{right:5px;bottom:10px;background:#b9aaff;box-shadow:0 0 8px #9a7dff}
+        .clock-orbit-inner{inset:7px;border:1px dashed rgba(160,143,255,.52);animation:clock-orbit-spin 12s linear infinite reverse}
+        .clock-energy-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -90deg,#66efff 0deg,#8b7cff var(--clock-progress),rgba(91,210,255,.08) var(--clock-progress),rgba(91,210,255,.08) 360deg);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));filter:drop-shadow(0 0 5px rgba(78,213,255,.7))}
+        .clock-energy-dot{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -90deg,transparent 0deg,transparent calc(var(--clock-progress) - 5deg),#e7fdff var(--clock-progress),transparent calc(var(--clock-progress) + 2deg),transparent 360deg);mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 2px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 2px));filter:drop-shadow(0 0 5px #69eaff)}
+        .clock-center{position:relative;width:37px;height:37px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 35% 25%,rgba(52,108,148,.45),rgba(9,14,35,.94) 70%);border:1px solid rgba(137,222,255,.38);box-shadow:inset 0 0 10px rgba(85,193,255,.18),0 0 12px rgba(108,111,255,.16)}
+        .clock-center-glow{position:absolute;inset:4px;border-radius:50%;border:1px solid rgba(147,129,255,.2);animation:clock-core-pulse 2.8s ease-in-out infinite}
+        .clock-time{position:relative;font:700 7px 'DM Mono',monospace;letter-spacing:-.04em;color:#f1fdff;text-shadow:0 0 7px rgba(106,225,255,.8);font-variant-numeric:tabular-nums;white-space:nowrap}
+        .clock-live-label{position:relative;display:flex;align-items:center;gap:2px;font:500 4px 'DM Mono',monospace;letter-spacing:.08em;color:#9ec6dc}
+        .clock-live-label i{width:3px;height:3px;border-radius:50%;background:#65f5c5;box-shadow:0 0 5px #65f5c5}
+        .welcome-clock-date{display:flex;flex-direction:column;gap:4px;min-width:92px}
+        .welcome-clock-date strong{font:600 9px 'DM Mono',monospace;letter-spacing:.02em;text-transform:capitalize;color:#e8f8ff;white-space:nowrap}
+        .welcome-clock-date span{font:500 7px 'DM Mono',monospace;letter-spacing:.14em;color:#9cb6cc}
+        @keyframes clock-orbit-spin{to{transform:rotate(360deg)}}
+        @keyframes clock-core-pulse{0%,100%{opacity:.35;transform:scale(.94)}50%{opacity:.9;transform:scale(1.04)}}
+        @media(max-width:760px){.welcome-top-tools{gap:7px}.welcome-clock{gap:7px;padding:5px 7px;border-radius:13px}.welcome-clock-core{width:45px;height:45px}.clock-center{width:31px;height:31px}.clock-time{font-size:6px}.welcome-clock-date{min-width:76px}.welcome-clock-date strong{font-size:8px}.welcome-clock-date span{font-size:6px}}
+        @media(max-width:390px){.welcome-clock-date span{display:none}.welcome-clock{gap:5px;padding:4px 6px}.welcome-clock-core{width:40px;height:40px}.clock-center{width:28px;height:28px}.welcome-clock-date{min-width:68px}}
+        @media(prefers-reduced-motion:reduce){.clock-orbit-outer,.clock-orbit-inner,.clock-center-glow{animation:none}}
       `}</style>
     </div>
   );
