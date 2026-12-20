@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import SiteVisitCounter from "@/components/SiteVisitCounter";
 import ShareButton from "@/components/ShareButton";
+import MusicSearch from "@/components/MusicSearch";
 import { useDraggableDock } from "@/lib/use-draggable-dock";
 
 
@@ -206,6 +207,7 @@ export default function InicioPage() {
                 />
               </div>
               <div className="music-volume-scale"><span>SILENCIO</span><span>MÁXIMO</span></div>
+              <MusicSearch />
             </div>
           </section>
         )}

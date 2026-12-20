@@ -1,4 +1,7 @@
 export const WELCOME_AUDIO_ID = "amilcargit-welcome-audio";
+// Pista ambiental de la página (la que continúa sonando en /inicio).
+export const PAGE_TRACK =
+  "https://www.image2url.com/r2/default/audio/1797692745287-5e1da890-42e5-441f-86cd-470c428841f6.mp3";
 
 export function getWelcomeAudio(): HTMLAudioElement | null {
   return document.getElementById(WELCOME_AUDIO_ID) as HTMLAudioElement | null;
@@ -6,7 +9,7 @@ export function getWelcomeAudio(): HTMLAudioElement | null {
 
 // Garantiza que solo suene una pista: pausa cualquier otro audio, silencia todos los videos
 // (los fondos son decorativos) y cambia la pista del reproductor global solo si es distinta.
-export function playTrack(src: string) {
+export function playTrack(src: string, options?: { loop?: boolean }) {
   const audio = getWelcomeAudio();
   if (!audio) return;
   document.querySelectorAll("audio").forEach((other) => {
@@ -15,6 +18,7 @@ export function playTrack(src: string) {
   document.querySelectorAll("video").forEach((video) => {
     video.muted = true;
   });
+  audio.loop = options?.loop ?? true;
   if (audio.getAttribute("src") !== src) {
     audio.pause();
     audio.src = src;

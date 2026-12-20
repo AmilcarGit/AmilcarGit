@@ -241,3 +241,69 @@ test("/inicio carga solo un video de fondo", () => {
   assert.equal((page.match(/className=\{`landing-background /g) || []).length, 1);
   assert.match(page, /compact !== null/);
 });
+
+// ---------- Búsqueda de música (Audius) ----------
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, renameSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+
+async function loadAudius() {
+  const dir = mkdtempSync(join(tmpdir(), "audius-"));
+  execFileSync("tsc", [resolve(root, "lib/audius.ts"), "--outDir", dir, "--target", "es2022", "--module", "esnext", "--skipLibCheck"], { stdio: "ignore", cwd: dir });
+  renameSync(join(dir, "audius.js"), join(dir, "audius.mjs"));
+  return import(join(dir, "audius.mjs"));
+}
+
+let audius = null;
+try { audius = await loadAudius(); } catch { /* sin tsc disponible: se omiten las pruebas de lógica */ }
+
+test("audius: normaliza resultados y descarta lo que no se puede reproducir", { skip: !audius }, () => {
+  const tracks = audius.normalizeTracks({
+    data: [
+      { id: "abc", title: "Canción", duration: 185, user: { name: "Artista Uno" }, artwork: { "150x150": "https://cdn.test/a.jpg" } },
+      { id: "x2", title: "Sin permiso", is_streamable: false },
+      { id: "x3", title: "Sin nombre de artista", artwork: { "150x150": "http://inseguro.test/a.jpg" } },
+      { title: "Sin id" },
+      null,
+    ],
+  });
+  assert.equal(tracks.length, 2);
+  assert.deepEqual(tracks[0], { id: "abc", title: "Canción", artist: "Artista Uno", artwork: "https://cdn.test/a.jpg", duration: 185 });
+  assert.equal(tracks[1].artist, "Artista");
+  assert.equal(tracks[1].artwork, null);
+  assert.deepEqual(audius.normalizeTracks({ error: "x" }), []);
+  assert.deepEqual(audius.normalizeTracks(undefined), []);
+});
+
+test("audius: la clave solo se añade cuando existe y la búsqueda se codifica", { skip: !audius }, () => {
+  const withoutKey = new URL(audius.buildSearchUrl("a&b=c d"));
+  assert.equal(withoutKey.searchParams.get("query"), "a&b=c d");
+  assert.equal(withoutKey.searchParams.get("app_name"), "amilcargit");
+  assert.equal(withoutKey.searchParams.has("api_key"), false);
+  assert.equal(new URL(audius.buildSearchUrl("x", "SECRETA")).searchParams.get("api_key"), "SECRETA");
+  assert.match(audius.buildStreamUrl("abc"), /\/tracks\/abc\/stream\?/);
+});
+
+test("audius: valida ids, limpia la búsqueda y solo sigue redirecciones https", { skip: !audius }, () => {
+  assert.equal(audius.isValidTrackId("D7KyD"), true);
+  assert.equal(audius.isValidTrackId("../../etc"), false);
+  assert.equal(audius.isValidTrackId(""), false);
+  assert.equal(audius.cleanQuery("  hola   mundo  "), "hola mundo");
+  assert.equal(audius.cleanQuery("x".repeat(200)).length, 80);
+  assert.equal(audius.safeRedirectTarget("https://node.test/a.mp3")?.href, "https://node.test/a.mp3");
+  assert.equal(audius.safeRedirectTarget("http://node.test/a.mp3"), null);
+  assert.equal(audius.safeRedirectTarget("javascript:alert(1)"), null);
+  assert.equal(audius.safeRedirectTarget(null), null);
+});
+
+test("las rutas de música mantienen la clave en el servidor", () => {
+  const search = read("app/api/music/search/route.ts");
+  const stream = read("app/api/music/stream/[id]/route.ts");
+  assert.match(search, /process\.env\.AUDIUS_API_KEY/);
+  assert.match(stream, /process\.env\.AUDIUS_API_KEY/);
+  assert.match(stream, /redirect: "manual"/);
+  assert.match(stream, /await params/);
+  assert.match(stream, /isValidTrackId\(id\)/);
+  for (const file of ["components/MusicSearch.tsx", "lib/music-queue.ts"]) assert.doesNotMatch(read(file), /AUDIUS_API_KEY/);
+  assert.match(read("app/inicio/page.tsx"), /<MusicSearch \/>/);
+});
