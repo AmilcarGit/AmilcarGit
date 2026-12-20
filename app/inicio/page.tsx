@@ -225,7 +225,7 @@ export default function InicioPage() {
 
       <QrCard />
 
-      {layer && <MenuDrawer layer={layer} onClose={closeLayer} onOpenWall={() => setLayer("wall")} onGo={goTo} />}
+      {layer && <MenuDrawer layer={layer} onClose={closeLayer} onOpenWall={() => setLayer("wall")} onOpenChat={() => setLayer("chat")} onGo={goTo} />}
 
       {detailOpen && featuredProject && (
         <ProjectDetail project={featuredProject} video={PROJECT_DETAIL_VIDEO} onClose={() => setDetailOpen(false)} />

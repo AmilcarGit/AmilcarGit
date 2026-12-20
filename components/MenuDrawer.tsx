@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import WallpaperGallery from "@/components/WallpaperGallery";
+import ChatPanel from "@/components/ChatPanel";
 
-export type Layer = null | "menu" | "wall";
-type Props = { layer: Layer; onClose: () => void; onOpenWall: () => void; onGo: (id: string) => void };
+export type Layer = null | "menu" | "wall" | "chat";
+type Props = { layer: Layer; onClose: () => void; onOpenWall: () => void; onOpenChat: () => void; onGo: (id: string) => void };
 
 const stagger = (index: number) => ({ "--i": index }) as CSSProperties;
 
@@ -16,7 +17,7 @@ const items: { id: string; icon: string; label: string; hint: string }[] = [
 
 // Menú lateral (las 3 rayitas) y panel de fondos animados. Se dibujan dentro de la página (no en un portal)
 // para quedar por debajo del círculo de música y que la música se pueda controlar siempre.
-export default function MenuDrawer({ layer, onClose, onOpenWall, onGo }: Props) {
+export default function MenuDrawer({ layer, onClose, onOpenWall, onOpenChat, onGo }: Props) {
   const panelRef = useRef<HTMLElement>(null);
   const wallRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -25,6 +26,8 @@ export default function MenuDrawer({ layer, onClose, onOpenWall, onGo }: Props) 
   }, [layer]);
 
   if (!layer) return null;
+
+  if (layer === "chat") return <ChatPanel onClose={onClose} />;
 
   if (layer === "wall") {
     return (
@@ -47,6 +50,13 @@ export default function MenuDrawer({ layer, onClose, onOpenWall, onGo }: Props) 
         </div>
         <ul>
           <li style={stagger(0)}>
+            <button type="button" className="menu-item menu-item-hot menu-item-chat" onClick={onOpenChat}>
+              <span className="menu-item-icon" aria-hidden="true">✺</span>
+              <span><strong>Chat con IA</strong><small>Habla con Yui: pregunta lo que quieras</small></span>
+              <b aria-hidden="true">→</b>
+            </button>
+          </li>
+          <li style={stagger(1)}>
             <button type="button" className="menu-item menu-item-hot" onClick={onOpenWall}>
               <span className="menu-item-icon" aria-hidden="true">❖</span>
               <span><strong>Fotos y fondos animados</strong><small>Descárgalos para tu celular o PC</small></span>
@@ -54,7 +64,7 @@ export default function MenuDrawer({ layer, onClose, onOpenWall, onGo }: Props) 
             </button>
           </li>
           {items.map((item, index) => (
-            <li key={item.id} style={stagger(index + 1)}>
+            <li key={item.id} style={stagger(index + 2)}>
               <button type="button" className="menu-item" onClick={() => onGo(item.id)}>
                 <span className="menu-item-icon" aria-hidden="true">{item.icon}</span>
                 <span><strong>{item.label}</strong><small>{item.hint}</small></span>
