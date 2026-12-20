@@ -49,3 +49,13 @@ test("el círculo de música se puede arrastrar y recuerda su posición", () => 
   const css = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
   assert.match(css, /touch-action:none/);
 });
+
+test("/inicio muestra la tarjeta animada de YuiBot-MD con el video de fondo", () => {
+  assert.match(page, /slug === "yuibot-md"/);
+  assert.match(page, /https:\/\/files\.catbox\.moe\/68qtbw\.mp4/);
+  assert.match(page, /id="proyectos"/);
+  const card = readFileSync(resolve(process.cwd(), "components/ProjectCard.tsx"), "utf8");
+  assert.match(card, /IntersectionObserver/);
+  assert.match(card, /rel="noopener noreferrer"/);
+  assert.match(readFileSync(resolve(process.cwd(), "data/projects.ts"), "utf8"), /https:\/\/github\.com\/AmilcarGit\/YuiBot-MD/);
+});
