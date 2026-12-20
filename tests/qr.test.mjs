@@ -77,3 +77,14 @@ test("bienvenida: ENTRAR llamativo, saludo en el reloj y frase del día estable"
   const phrases = readFileSync(resolve(process.cwd(), "data/phrases.ts"), "utf8");
   assert.match(phrases, /America\/Lima/);
 });
+
+test("galería de fondos: solo videos propios, carga solo lo visible y no pasa por el modo sin conexión", () => {
+  const data = readFileSync(resolve(process.cwd(), "data/wallpapers.ts"), "utf8");
+  const urls = data.match(/https:\/\/[^"]+\.mp4/g) ?? [];
+  assert.ok(urls.length >= 4);
+  assert.ok(urls.every((url) => url.startsWith("https://files.catbox.moe/")));
+  const gallery = readFileSync(resolve(process.cwd(), "components/WallpaperGallery.tsx"), "utf8");
+  assert.match(gallery, /IntersectionObserver/);
+  assert.match(gallery, /\{visible && \(/);
+  assert.match(readFileSync(resolve(process.cwd(), "app/inicio/page.tsx"), "utf8"), /<WallpaperGallery \/>/);
+});

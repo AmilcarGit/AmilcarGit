@@ -16,6 +16,7 @@ import { useDraggableDock } from "@/lib/use-draggable-dock";
 const MusicSearch = dynamic(() => import("@/components/MusicSearch"));
 const ProjectDetail = dynamic(() => import("@/components/ProjectDetail"));
 const QrCard = dynamic(() => import("@/components/QrCard"));
+const WallpaperGallery = dynamic(() => import("@/components/WallpaperGallery"));
 
 type DirectLink = { id: "whatsapp" | "tiktok" | "github"; href: string; label: string; title: string; icon: string };
 
@@ -207,6 +208,8 @@ export default function InicioPage() {
           <ProjectCard project={featuredProject} video={PROJECT_VIDEO} onOpen={() => setDetailOpen(true)} />
         </section>
       )}
+
+      <WallpaperGallery />
 
       <QrCard />
 

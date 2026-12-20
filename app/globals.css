@@ -540,3 +540,23 @@ button,a{-webkit-tap-highlight-color:transparent}
 @keyframes cta-launch{0%{transform:scale(1);filter:brightness(1)}40%{transform:scale(1.12);filter:brightness(1.6)}100%{transform:scale(.9);opacity:.5;filter:brightness(1)}}
 @media(max-width:760px){.daily-phrase{margin-left:auto;margin-right:auto;text-align:left}.welcome-cta{width:100%;justify-content:center;max-width:320px}}
 @media(prefers-reduced-motion:reduce){.welcome-cta,.welcome-cta:before,.welcome-cta-glow,.welcome-cta b,.daily-phrase figcaption i,.daily-phrase-text em{animation:none!important}}
+
+/* Fondos animados para descargar */
+.wall-section{width:min(720px,100%);margin:0 auto;padding:30px 0 40px;scroll-margin-top:20px}
+.wall-intro{margin:-10px 0 20px;color:#c9d4e0;font-size:14px;text-align:center}
+.wall-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.wall-card{overflow:hidden;border:1px solid #ffffff26;border-radius:18px;background:#0a0e1acc;box-shadow:0 14px 44px #0007;opacity:0;transform:translateY(24px);animation:yd-rise .6s calc(var(--i)*110ms) cubic-bezier(.16,.8,.2,1) both;transition:transform .3s,box-shadow .3s,border-color .3s}
+.wall-card:hover{transform:translateY(-4px);border-color:#8be8ed88;box-shadow:0 18px 50px #8be8ed2e}
+.wall-media{position:relative;aspect-ratio:16/10;background:linear-gradient(145deg,#0c1426,#150f2a)}
+.wall-vertical .wall-media{aspect-ratio:9/12}
+.wall-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wall-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#050710cc);pointer-events:none}
+.wall-tag{position:absolute;top:10px;left:10px;padding:4px 9px;border-radius:999px;background:#05071099;color:#bff6ff;font:500 8px 'DM Mono',monospace;letter-spacing:.14em}
+.wall-info{display:flex;flex-direction:column;gap:10px;padding:12px}
+.wall-info strong{font-size:13px;line-height:1.3}
+.wall-info button{padding:11px 10px;border:1px solid #8be8ed88;border-radius:10px;background:#8be8ed1f;color:#fff;font:600 10px 'DM Mono',monospace;letter-spacing:.12em;cursor:pointer;transition:background .2s,transform .2s}
+.wall-info button:hover,.wall-info button:focus-visible{background:#8be8ed40;transform:translateY(-2px);outline:none}
+.wall-info button.is-done{background:#8be8ed;color:#05070f}
+.wall-info button:disabled{opacity:.7;cursor:wait}
+@media(max-width:480px){.wall-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.wall-card{opacity:1;transform:none;animation:none}}
