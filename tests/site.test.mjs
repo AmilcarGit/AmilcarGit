@@ -36,6 +36,6 @@ test("rendimiento: fuentes sin @import, piezas pesadas con carga diferida y vide
   assert.match(page, /effectiveType/);
 });
 
-test("no quedan carpetas duplicadas con otro dominio", () => {
-  assert.equal(existsSync(resolve(root, "site")), false);
+test("la carpeta site/ se conserva: otro proyecto de Vercel (amilcargit) la usa como Root Directory", () => {
+  assert.ok(existsSync(resolve(root, "site")));
 });
