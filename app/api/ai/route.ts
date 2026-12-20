@@ -3,6 +3,7 @@ import { ENGINES, MAX_INPUT, buildPrompt, createRateLimiter, parseReply, type Ch
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 // Servicio de terceros (Zorvyn). Se puede cambiar con la variable de entorno AI_API_BASE sin tocar el código.
 const BASE = (process.env.AI_API_BASE || "https://www.zorvyn.duckdns.org/api").replace(/\/$/, "");
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
   const history: ChatTurn[] = Array.isArray(body.history)
     ? body.history
         .filter((turn): turn is ChatTurn => !!turn && (turn.role === "user" || turn.role === "ai") && typeof turn.text === "string")
-        .slice(-4)
+        .slice(-6)
     : [];
   const prompt = buildPrompt(message, history);
 
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
     try {
       const response = await fetch(`${BASE}/${engine.path}?q=${encodeURIComponent(prompt)}`, {
         cache: "no-store",
-        signal: AbortSignal.timeout(15_000),
+        signal: AbortSignal.timeout(28_000),
         headers: { Accept: "application/json" },
       });
       if (!response.ok) continue;

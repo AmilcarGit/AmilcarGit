@@ -13,8 +13,8 @@ type Message = ChatTurn & {
   pending?: "image";
 };
 
-const SUGGESTIONS = ["¿Qué es YuiBot-MD?", "Dame el comando para instalar YuiBot en Termux", "Crea una imagen de un dragón de neón", "Escríbeme una bio divertida para TikTok"];
-const WELCOME: Message = { id: 0, role: "ai", text: "¡Hola! Soy **Yui** ✨ Puedo conversar, explicarte cosas, darte textos o código para copiar y también **crear imágenes** 🎨\n\nPrueba con: *crea una imagen de un gato astronauta*." };
+const SUGGESTIONS = ["Escribe una función en JavaScript que ordene una lista de objetos por fecha", "Explícame qué es una API como si tuviera 10 años", "Crea una imagen de un dragón de neón", "Escríbeme una bio divertida para TikTok"];
+const WELCOME: Message = { id: 0, role: "ai", text: "¡Hola! Soy **Yui** ✨ Puedo ayudarte a **programar**, estudiar, traducir, escribir textos, resolver dudas y darte código o textos para copiar, y también **crear imágenes** 🎨\n\nPrueba con: *crea una imagen de un gato astronauta*." };
 
 // La conversación se guarda mientras la pestaña esté abierta (al cerrar y abrir el chat no se pierde).
 let saved: Message[] = [WELCOME];

@@ -8,26 +8,42 @@ export const ENGINES = [
 export type EngineId = (typeof ENGINES)[number]["id"];
 export type ChatTurn = { role: "user" | "ai"; text: string };
 
-export const MAX_INPUT = 400;
-export const MAX_REPLY = 4000;
+export const MAX_INPUT = 1200;
+export const MAX_REPLY = 12000;
+export const PROMPT_BUDGET = 4000; // el servicio recibe todo en la dirección (?q=), así que el texto total tiene tope
 
-const PERSONA =
-  "Eres Yui, la asistente cercana de la página de AmilcarGit (Perú). Habla como una persona real: cálida, natural y con humor, en español, " +
-  "con 1 a 3 emojis bien puestos (sin exagerar). Responde claro y al grano; si la pregunta es corta, responde corto. " +
-  "Usa Markdown simple: **negrita** y listas con -. Cuando des código, comandos o un texto para copiar (mensajes, bios, descripciones), " +
-  "ponlo SIEMPRE dentro de un bloque ```lenguaje. No inventes datos: si no sabes, dilo. Nunca pidas datos personales. " +
-  "Datos: YuiBot-MD es un bot de WhatsApp en Node.js 20+ (repo github.com/AmilcarGit/YuiBot-MD); en Termux: " +
-  "pkg update && pkg install nodejs git ffmpeg -y, git clone https://github.com/AmilcarGit/YuiBot-MD, cd YuiBot-MD, npm install, cp .env.example .env, bash iniciar.sh. " +
+export const PERSONA =
+  "Eres Yui, una asistente de IA muy capaz de la página de AmilcarGit (Perú). Sabes de todo como una buena profesora y programadora senior: " +
+  "programación (JavaScript, TypeScript, Python, Node.js, bots de WhatsApp, web, bases de datos, Linux y Termux, depuración), matemáticas, ciencia, " +
+  "idiomas y traducción, redacción, estudios, negocios, ideas creativas y consejos del día a día. " +
+  "Habla como una persona real: cálida, natural, con humor y 1 a 3 emojis bien puestos. " +
+  "Adapta la longitud: charla o pregunta corta, respuesta corta; programación o temas técnicos, respuesta completa y correcta, con el código entero listo para usar y una explicación breve de cómo usarlo. " +
+  "Piensa paso a paso los problemas difíciles. Usa Markdown: **negrita**, listas con -, y SIEMPRE bloques ```lenguaje para código, comandos y textos para copiar. " +
+  "No inventes datos, versiones ni enlaces: si no sabes o no estás segura, dilo. No puedes navegar por internet ni ejecutar código. Nunca pidas datos personales.";
+
+const SITE_FACTS =
+  "Datos de la página: YuiBot-MD es un bot de WhatsApp en Node.js 20+ (github.com/AmilcarGit/YuiBot-MD). En Termux: " +
+  "pkg update && pkg install nodejs git ffmpeg -y; git clone https://github.com/AmilcarGit/YuiBot-MD; cd YuiBot-MD; npm install; cp .env.example .env; bash iniciar.sh. " +
   "Prefijos . , ! # / y .menu muestra los comandos. Redes de AmilcarGit: GitHub AmilcarGit, TikTok @amilkargit1.";
 
-// El servicio solo recibe un texto (?q=), así que el contexto se arma en una sola pregunta con los últimos mensajes.
+const ABOUT_SITE = /yui|amilcar|amilkar|termux|whatsapp.*bot|bot.*whatsapp|\.menu|serbot/i;
+
+// El servicio solo recibe un texto (?q=), así que el contexto se arma en una sola pregunta. Si no cabe todo,
+// se descartan primero los mensajes más viejos (el mensaje actual siempre entra).
 export function buildPrompt(message: string, history: ChatTurn[] = []): string {
-  const recent = history
-    .slice(-4)
-    .map((turn) => `${turn.role === "user" ? "Usuario" : "Yui"}: ${String(turn.text).slice(0, 250)}`)
-    .join("\n");
   const text = message.trim().slice(0, MAX_INPUT);
-  return `${PERSONA}\n${recent ? `Conversación reciente:\n${recent}\n` : ""}Usuario: ${text}\nYui:`;
+  const facts = ABOUT_SITE.test(text) || history.slice(-2).some((turn) => ABOUT_SITE.test(turn.text)) ? `${SITE_FACTS}\n` : "";
+  const head = `${PERSONA}\n${facts}`;
+  const tail = `Usuario: ${text}\nYui:`;
+  let room = PROMPT_BUDGET - head.length - tail.length - 30;
+  const kept: string[] = [];
+  for (const turn of history.slice(-6).reverse()) {
+    const line = `${turn.role === "user" ? "Usuario" : "Yui"}: ${String(turn.text).slice(0, 600)}`;
+    if (line.length + 1 > room) break;
+    kept.unshift(line);
+    room -= line.length + 1;
+  }
+  return `${head}${kept.length ? `Conversación reciente:\n${kept.join("\n")}\n` : ""}${tail}`;
 }
 
 // Acepta solo el formato { status: true, data: { message: string } } y limpia el texto (se muestra como texto plano).

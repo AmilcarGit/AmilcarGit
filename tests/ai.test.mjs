@@ -23,14 +23,14 @@ test("parseReply acepta solo el formato esperado y limpia el texto", { skip: loa
   assert.equal(parseReply({ status: true, data: { message: 5 } }), null);
   assert.equal(parseReply({ status: true, data: { message: "   " } }), null);
   assert.equal(parseReply(null), null);
-  assert.equal(parseReply({ status: true, data: { message: "a".repeat(9000) } }).length, 4000);
+  assert.equal(parseReply({ status: true, data: { message: "a".repeat(15000) } }).length, 12000);
 });
 
 test("buildPrompt recorta el mensaje y solo usa los últimos turnos", { skip: loaded.skip }, async () => {
   const { buildPrompt, MAX_INPUT } = await import(loaded.url);
   const history = Array.from({ length: 10 }, (_, i) => ({ role: i % 2 ? "ai" : "user", text: `turno${i}` }));
   const prompt = buildPrompt("x".repeat(MAX_INPUT + 100), history);
-  assert.ok(!prompt.includes("turno5") && prompt.includes("turno6") && prompt.includes("turno9"));
+  assert.ok(!prompt.includes("turno3") && prompt.includes("turno4") && prompt.includes("turno9")); // solo los últimos 6 turnos
   assert.ok(!prompt.includes("x".repeat(MAX_INPUT + 1)));
 });
 
@@ -112,4 +112,16 @@ test("el chat tiene botón de copiar, modo imagen y ruta de imágenes con filtro
   assert.match(route, /waifudiff/);
   assert.match(route, /pollinations/); // respaldo si el servicio del bot falla
   assert.match(route, /safe=true/);
+});
+
+test("el prompt respeta el tope de tamaño, quita primero lo más viejo y solo agrega datos de la página si vienen al caso", { skip: loaded.skip }, async () => {
+  const { buildPrompt, PROMPT_BUDGET, MAX_INPUT } = await import(loaded.url);
+  const long = Array.from({ length: 6 }, (_, i) => ({ role: i % 2 ? "ai" : "user", text: `viejo${i} ` + "z".repeat(590) }));
+  const prompt = buildPrompt("y".repeat(MAX_INPUT), long);
+  assert.ok(prompt.length <= PROMPT_BUDGET + 10, String(prompt.length));
+  assert.ok(prompt.includes("y".repeat(MAX_INPUT))); // el mensaje actual siempre entra completo
+  assert.ok(!prompt.includes("viejo0") && prompt.includes("viejo5"));
+  assert.ok(!buildPrompt("Explícame qué es una API").includes("YuiBot-MD es un bot"));
+  assert.ok(buildPrompt("¿Cómo instalo YuiBot en Termux?").includes("YuiBot-MD es un bot"));
+  assert.match(buildPrompt("hola"), /programaci[oó]n/);
 });
