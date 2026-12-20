@@ -503,3 +503,16 @@ button,a{-webkit-tap-highlight-color:transparent}
 @keyframes qr-scan{0%{top:-26%}60%,100%{top:110%}}
 @media(max-width:480px){.about-stats span{font-size:8px;letter-spacing:.04em}.qr-actions button{flex:1}}
 @media(prefers-reduced-motion:reduce){.about-card,.about-stats li,.about-skills li,.about-social li,.qr-dot,.qr-plate,.qr-ring{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}.about-orbit,.qr-ring:before,.qr-scan,.about-type i{animation:none!important}}
+
+
+/* Ajuste móvil: reloj y contador siempre visibles en la cabecera */
+@media(max-width:760px){
+  .welcome-top{flex-wrap:wrap;align-items:center;row-gap:10px}
+  .welcome-top-tools{width:100%;min-width:0;justify-content:flex-end;flex-wrap:nowrap;gap:8px}
+  .site-counter{flex:none;display:inline-flex;visibility:visible;opacity:1}
+}
+@media(max-width:390px){
+  .welcome-top-tools{gap:6px}
+  .site-counter{gap:5px;padding-inline:7px;font-size:7px}
+  .site-counter strong{font-size:9px}
+}
