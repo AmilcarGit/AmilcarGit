@@ -6,6 +6,7 @@ import ShareButton from "@/components/ShareButton";
 import MusicSearch from "@/components/MusicSearch";
 import ProjectCard from "@/components/ProjectCard";
 import ProjectDetail from "@/components/ProjectDetail";
+import TouchSparks from "@/components/TouchSparks";
 import { projects } from "@/data/projects";
 import { useDraggableDock } from "@/lib/use-draggable-dock";
 
@@ -185,6 +186,8 @@ export default function InicioPage() {
       {detailOpen && featuredProject && (
         <ProjectDetail project={featuredProject} video={PROJECT_DETAIL_VIDEO} onClose={() => setDetailOpen(false)} />
       )}
+
+      <TouchSparks />
 
       <footer className="landing-footer">
         <span>AMILCARGIT © 2026</span>

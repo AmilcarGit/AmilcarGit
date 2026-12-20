@@ -77,3 +77,13 @@ test("vista de detalle de YuiBot: fondo propio, no toca el audio y queda debajo 
   for (const cmd of ["play", "serbot", "gacha", "kick"]) assert.ok(guide.includes(`"${cmd}"`), cmd);
   assert.match(guide, /git clone https:\/\/github\.com\/AmilcarGit\/YuiBot-MD/);
 });
+
+test("efecto de chispas al tocar: no bloquea toques, queda debajo del círculo de música y respeta reduced-motion", () => {
+  const sparks = readFileSync(resolve(process.cwd(), "components/TouchSparks.tsx"), "utf8");
+  const css = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
+  assert.match(page, /<TouchSparks \/>/);
+  assert.match(sparks, /prefers-reduced-motion: reduce/);
+  assert.match(sparks, /cancelAnimationFrame/);
+  assert.match(sparks, /removeEventListener\("pointerdown"/);
+  assert.match(css, /\.touch-sparks\{[^}]*z-index:2[0-9][^}]*pointer-events:none/);
+});

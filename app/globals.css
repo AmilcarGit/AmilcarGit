@@ -435,3 +435,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 @keyframes yd-caret{0%,100%{border-right-color:var(--pc)}50%{border-right-color:transparent}}
 @keyframes yd-glitch{0%,92%,100%{opacity:0;transform:none}93%{opacity:.8;transform:translate(-3px,1px)}95%{opacity:.8;transform:translate(3px,-1px)}97%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.yd,.yd-panel,.yd-steps>li,.yd-env li,.yd-chip,.yd-term code{animation:none!important;opacity:1!important;transform:none!important;max-width:none!important}.yd-scan,.yd-video,.yd-title:before,.yd-title:after{display:none}}
+
+/* Chispas al tocar (debajo del círculo de música, z 30; no recibe toques) */
+.touch-sparks{position:fixed;inset:0;width:100vw;height:100vh;z-index:28;pointer-events:none}
