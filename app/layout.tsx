@@ -4,15 +4,28 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import InstallPrompt from "@/components/InstallPrompt";
 import UpdateNotice from "@/components/UpdateNotice";
 import ConnectionToast from "@/components/ConnectionToast";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, SOCIAL_LINKS } from "@/lib/site";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: SITE_NAME, description: SITE_DESCRIPTION, inLanguage: "es-PE", publisher: { "@id": `${SITE_URL}/#person` } },
+    { "@type": "Person", "@id": `${SITE_URL}/#person`, name: SITE_NAME, alternateName: "Amilkargit", url: SITE_URL, sameAs: SOCIAL_LINKS, address: { "@type": "PostalAddress", addressCountry: "PE" }, knowsAbout: ["Bots de WhatsApp", "Node.js", "Next.js", "Herramientas web", "Inteligencia artificial"] },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://amilcargit-web.vercel.app"),
-  title: "Bienvenido a AmilcarGit",
-  description: "Bienvenido al espacio digital de AmilcarGit.",
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   applicationName: "AMILCARGIT",
+  keywords: ["AmilcarGit", "Amilkargit", "YuiBot-MD", "bot de WhatsApp", "bot WhatsApp Perú", "herramientas web", "proyectos Node.js"],
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  alternates: { canonical: SITE_URL },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   openGraph: {
-    title: "Bienvenido a AmilcarGit",
-    description: "Ideas, creatividad y tecnología en un solo lugar.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: "https://amilcargit-web.vercel.app",
     siteName: "AMILCARGIT",
     locale: "es_PE",
@@ -21,8 +34,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Bienvenido a AmilcarGit",
-    description: "Ideas, creatividad y tecnología en un solo lugar.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: ["https://files.catbox.moe/kfdaqd.jpg"],
   },
   icons: { icon: [{ url: "https://files.catbox.moe/01uks6.png", type: "image/png" }], shortcut: ["https://files.catbox.moe/01uks6.png"], apple: [{ url: "https://files.catbox.moe/01uks6.png", type: "image/png" }] },
@@ -37,5 +50,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es"><body><ServiceWorkerRegister /><InstallPrompt /><UpdateNotice /><ConnectionToast /><audio id="amilcargit-welcome-audio" src="https://www.image2url.com/r2/default/audio/1797692498517-13a7ddad-04dd-49de-87bc-779bedf828b0.mp3" loop preload="auto" />{children}</body></html>;
+  return <html lang="es"><body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} /><ServiceWorkerRegister /><InstallPrompt /><UpdateNotice /><ConnectionToast /><audio id="amilcargit-welcome-audio" src="https://www.image2url.com/r2/default/audio/1797692498517-13a7ddad-04dd-49de-87bc-779bedf828b0.mp3" loop preload="auto" />{children}</body></html>;
 }

@@ -53,3 +53,16 @@ test("la sección Sobre mí y el QR están en /inicio con las redes y sin datos 
   const about = readFileSync(resolve(process.cwd(), "components/AboutSection.tsx"), "utf8");
   assert.match(about, /rel="noopener noreferrer"/);
 });
+
+test("SEO: sitemap y robots usan el dominio real y solo páginas que existen", () => {
+  const sitemap = readFileSync(resolve(process.cwd(), "app/sitemap.ts"), "utf8");
+  const robots = readFileSync(resolve(process.cwd(), "app/robots.ts"), "utf8");
+  const site = readFileSync(resolve(process.cwd(), "lib/site.ts"), "utf8");
+  assert.match(site, /https:\/\/amilcargit-web\.vercel\.app/);
+  assert.match(sitemap, /\/inicio/);
+  assert.doesNotMatch(sitemap + robots, /amilcargit\.vercel\.app|\/chat|\/laboratorio/);
+  assert.match(robots, /sitemap\.xml/);
+  const layout = readFileSync(resolve(process.cwd(), "app/layout.tsx"), "utf8");
+  assert.match(layout, /application\/ld\+json/);
+  assert.match(layout, /GOOGLE_SITE_VERIFICATION/);
+});

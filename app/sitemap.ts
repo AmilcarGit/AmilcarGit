@@ -1,3 +1,10 @@
-import type {MetadataRoute} from "next";
-import {projects} from "@/data/projects";
-export default function sitemap():MetadataRoute.Sitemap{const base="https://amilcargit.vercel.app";return["","/chat","/laboratorio","/novedades","/servicios","/trayectoria","/privacidad","/condiciones","/preguntas","/cv","/agradecimientos",...projects.map(p=>"/proyectos/"+p.slug)].map(path=>({url:base+path,lastModified:new Date(),changeFrequency:path===""?"weekly":"monthly",priority:path===""?1:0.7}));}
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
+
+// Solo las páginas que existen de verdad (antes listaba rutas inexistentes y otro dominio).
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/inicio`, changeFrequency: "weekly", priority: 0.9 },
+  ];
+}
