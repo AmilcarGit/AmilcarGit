@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import SiteVisitCounter from "@/components/SiteVisitCounter";
 import ShareButton from "@/components/ShareButton";
 
@@ -185,17 +185,24 @@ export default function InicioPage() {
                 <label htmlFor="music-volume">VOLUMEN</label>
                 <output htmlFor="music-volume">{volume}%</output>
               </div>
-              <input
-                id="music-volume"
-                className="music-volume"
-                type="range"
-                min="0"
-                max="100"
-                step="1"
-                value={volume}
-                onChange={(event) => setVolume(Number(event.target.value))}
-                aria-label="Volumen de la música"
-              />
+              <div className="music-volume-wrap" style={{ "--vol": `${volume}%` } as CSSProperties}>
+                <div className="music-volume-fill" aria-hidden="true">
+                  <video className="music-volume-video" autoPlay muted loop playsInline preload="metadata">
+                    <source src="https://files.catbox.moe/8mkz9x.mp4" type="video/mp4" />
+                  </video>
+                </div>
+                <input
+                  id="music-volume"
+                  className="music-volume"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={volume}
+                  onChange={(event) => setVolume(Number(event.target.value))}
+                  aria-label="Volumen de la música"
+                />
+              </div>
               <div className="music-volume-scale"><span>SILENCIO</span><span>MÁXIMO</span></div>
             </div>
           </section>

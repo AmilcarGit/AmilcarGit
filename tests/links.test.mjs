@@ -32,3 +32,9 @@ test("los avisos de conexión tienen los dos mensajes y están en el layout", ()
   assert.match(toast, /addEventListener\("online"/);
   assert.match(readFileSync(resolve(process.cwd(), "app/layout.tsx"), "utf8"), /<ConnectionToast \/>/);
 });
+
+test("el volumen usa el video de efecto como barra de relleno", () => {
+  assert.match(page, /music-volume-fill/);
+  assert.match(page, /"--vol"/);
+  assert.equal((page.match(/8mkz9x\.mp4/g) || []).length, 2);
+});

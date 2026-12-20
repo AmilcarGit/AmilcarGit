@@ -238,5 +238,6 @@ test("solo suena una pista y los videos se silencian", () => {
 
 test("/inicio carga solo un video de fondo", () => {
   const page = read("app/inicio/page.tsx");
-  assert.equal((page.match(/<video/g) || []).length, 1);
+  assert.equal((page.match(/className=\{`landing-background /g) || []).length, 1);
+  assert.match(page, /compact !== null/);
 });
