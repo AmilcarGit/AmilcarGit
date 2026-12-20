@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import SiteVisitCounter from "@/components/SiteVisitCounter";
 import ShareButton from "@/components/ShareButton";
+import { useDraggableDock } from "@/lib/use-draggable-dock";
 
 
 type DirectLink = { id: "whatsapp" | "tiktok" | "github"; href: string; label: string; title: string; icon: string };
@@ -39,6 +40,7 @@ export default function InicioPage() {
   const [musicOpen, setMusicOpen] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [volume, setVolume] = useState(35);
+  const { dockStyle, dragging, handlers, consumeClick } = useDraggableDock(() => setMusicOpen(false));
   // Solo se carga el video de fondo que corresponde a la pantalla (antes se descargaban los dos).
   const [compact, setCompact] = useState<boolean | null>(null);
 
@@ -165,7 +167,7 @@ export default function InicioPage() {
         <span>PERÚ</span>
       </footer>
 
-      <div className={`music-dock ${musicOpen ? "music-dock-open" : ""}`}>
+      <div className={`music-dock ${musicOpen ? "music-dock-open" : ""} ${dragging ? "music-dock-dragging" : ""}`} style={dockStyle}>
         {musicOpen && (
           <section className="music-panel" aria-label="Controles de música">
             <div className="music-panel-content">
@@ -210,7 +212,12 @@ export default function InicioPage() {
         <button
           className="music-float-button"
           type="button"
-          onClick={() => setMusicOpen((open) => !open)}
+          {...handlers}
+          onClick={() => {
+            if (consumeClick()) return;
+            setMusicOpen((open) => !open);
+          }}
+          title="Toca para abrir · arrastra para mover"
           aria-label={musicOpen ? "Cerrar controles de música" : "Abrir controles de música"}
           aria-expanded={musicOpen}
         >

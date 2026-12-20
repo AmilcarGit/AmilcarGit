@@ -272,3 +272,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 @keyframes conn-shimmer{0%{background-position:150% 0}100%{background-position:-50% 0}}
 @keyframes conn-spark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
 @media(prefers-reduced-motion:reduce){.channel-link-share *,.channel-link-share,.share-burst i,.conn-toast,.conn-toast *,.conn-sparks i{animation:none!important}.conn-slash{stroke-dashoffset:0}.conn-toast-online .conn-arc{opacity:1}.conn-toast-online .conn-toast-text strong{-webkit-text-fill-color:#fff}}
+.music-float-button{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.music-dock-dragging .music-float-button{cursor:grabbing;transform:scale(1.16);transition:box-shadow .2s;box-shadow:0 0 0 10px #8be8ed1c,0 0 46px #62dfffaa,inset 0 0 18px #8be8ed30}
+.music-dock-dragging .music-button-rings{animation-duration:.9s}

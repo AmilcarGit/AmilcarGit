@@ -38,3 +38,14 @@ test("el volumen usa el video de efecto como barra de relleno", () => {
   assert.match(page, /"--vol"/);
   assert.equal((page.match(/8mkz9x\.mp4/g) || []).length, 2);
 });
+
+test("el círculo de música se puede arrastrar y recuerda su posición", () => {
+  const hook = readFileSync(resolve(process.cwd(), "lib/use-draggable-dock.ts"), "utf8");
+  assert.match(hook, /setPointerCapture/);
+  assert.match(hook, /localStorage\.setItem\(STORAGE_KEY/);
+  assert.match(hook, /suppressClick/);
+  assert.match(page, /useDraggableDock\(/);
+  assert.match(page, /\{\.\.\.handlers\}/);
+  const css = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
+  assert.match(css, /touch-action:none/);
+});
