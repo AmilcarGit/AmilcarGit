@@ -307,3 +307,11 @@ test("las rutas de música mantienen la clave en el servidor", () => {
   for (const file of ["components/MusicSearch.tsx", "lib/music-queue.ts"]) assert.doesNotMatch(read(file), /AUDIUS_API_KEY/);
   assert.match(read("app/inicio/page.tsx"), /<MusicSearch \/>/);
 });
+
+test("recuperación automática si falta una pieza tras una actualización (una sola vez)", () => {
+  const reg = readFileSync(resolve(process.cwd(), "components/ServiceWorkerRegister.tsx"), "utf8");
+  assert.match(reg, /ChunkLoadError/);
+  assert.match(reg, /amilcargit-chunk-recovery/);
+  assert.match(reg, /caches\.delete/);
+  assert.match(reg, /location\.reload\(\)/);
+});
