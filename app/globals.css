@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
-
 :root{color-scheme:dark;--white:#f7f8fc;--muted:#c2c8d4;--cyan:#8be8ed;--violet:#b8a6ff}
 *{box-sizing:border-box}
 html,body{min-height:100%;margin:0}

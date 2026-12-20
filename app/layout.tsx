@@ -50,5 +50,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es"><body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} /><ServiceWorkerRegister /><InstallPrompt /><UpdateNotice /><ConnectionToast /><audio id="amilcargit-welcome-audio" src="https://www.image2url.com/r2/default/audio/1797692498517-13a7ddad-04dd-49de-87bc-779bedf828b0.mp3" loop preload="auto" />{children}</body></html>;
+  return <html lang="es"><head><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" /></head><body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} /><ServiceWorkerRegister /><InstallPrompt /><UpdateNotice /><ConnectionToast /><audio id="amilcargit-welcome-audio" src="https://www.image2url.com/r2/default/audio/1797692498517-13a7ddad-04dd-49de-87bc-779bedf828b0.mp3" loop preload="metadata" />{children}</body></html>;
 }

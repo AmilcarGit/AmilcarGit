@@ -1,18 +1,21 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import SiteVisitCounter from "@/components/SiteVisitCounter";
 import ShareButton from "@/components/ShareButton";
-import MusicSearch from "@/components/MusicSearch";
 import ProjectCard from "@/components/ProjectCard";
-import ProjectDetail from "@/components/ProjectDetail";
 import TouchSparks from "@/components/TouchSparks";
 import AboutSection from "@/components/AboutSection";
-import QrCard from "@/components/QrCard";
 import { commandGroups } from "@/data/yuibot-guide";
 import { projects } from "@/data/projects";
 import { useDraggableDock } from "@/lib/use-draggable-dock";
 
+
+// Se cargan solo cuando hacen falta (buscador de música al abrir el panel, guía de YuiBot al tocar VER, QR al bajar).
+const MusicSearch = dynamic(() => import("@/components/MusicSearch"));
+const ProjectDetail = dynamic(() => import("@/components/ProjectDetail"));
+const QrCard = dynamic(() => import("@/components/QrCard"));
 
 type DirectLink = { id: "whatsapp" | "tiktok" | "github"; href: string; label: string; title: string; icon: string };
 
@@ -57,9 +60,25 @@ export default function InicioPage() {
   const { dockStyle, dragging, handlers, consumeClick } = useDraggableDock(() => setMusicOpen(false));
   // Solo se carga el video de fondo que corresponde a la pantalla (antes se descargaban los dos).
   const [compact, setCompact] = useState<boolean | null>(null);
+  // Con "ahorro de datos" o conexión 2G no se descarga el video de fondo (queda el degradado).
+  const [saveData, setSaveData] = useState(false);
+
+  // Cuando la página ya cargó y el celular está libre, se bajan en segundo plano las piezas diferidas:
+  // así abren al instante y el modo sin conexión las encuentra guardadas (el service worker las guarda al bajarlas).
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+    const timer = window.setTimeout(() => {
+      void import("@/components/ProjectDetail");
+      void import("@/components/MusicSearch");
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const query = window.matchMedia("(max-width: 760px)");
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    setSaveData(Boolean(connection?.saveData) || connection?.effectiveType === "slow-2g" || connection?.effectiveType === "2g");
     const update = () => setCompact(query.matches);
     update();
     query.addEventListener("change", update);
@@ -103,7 +122,7 @@ export default function InicioPage() {
 
   return (
     <main className="landing-page">
-      {compact !== null && (
+      {compact !== null && !saveData && (
         <video
           key={compact ? "mobile" : "desktop"}
           className={`landing-background ${compact ? "landing-background-mobile" : "landing-background-desktop"}`}
