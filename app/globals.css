@@ -711,3 +711,5 @@ button,a{-webkit-tap-highlight-color:transparent}
 .yt-mini-player iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
 .yt-mini-player a{align-self:flex-end;color:#ffb3b3;font:600 8.5px 'DM Mono',monospace;letter-spacing:.12em;text-decoration:none}
 .music-results img[width="48"]{object-fit:cover;border-radius:6px}
+/* Cerrado, el panel sigue vivo (no se desmonta) para no cortar la música de Spotify/YouTube */
+.music-panel-hidden{position:absolute;right:0;bottom:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;visibility:hidden;animation:none}

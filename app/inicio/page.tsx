@@ -57,6 +57,11 @@ const welcomeText =
 export default function InicioPage() {
   const letters = useMemo(() => Array.from(welcomeText), []);
   const [musicOpen, setMusicOpen] = useState(false);
+  // Una vez abierto, el panel se queda montado (oculto) para que Spotify/YouTube sigan sonando al cerrarlo.
+  const [musicMounted, setMusicMounted] = useState(false);
+  useEffect(() => {
+    if (musicOpen) setMusicMounted(true);
+  }, [musicOpen]);
   const [detailOpen, setDetailOpen] = useState(false);
   const [layer, setLayer] = useState<Layer>(null);
   const closeLayer = useBackClose(layer !== null, () => setLayer(null));
@@ -239,8 +244,8 @@ export default function InicioPage() {
       </footer>
 
       <div className={`music-dock ${musicOpen ? "music-dock-open" : ""} ${dragging ? "music-dock-dragging" : ""}`} style={dockStyle}>
-        {musicOpen && (
-          <section className="music-panel" aria-label="Controles de música">
+        {(musicOpen || musicMounted) && (
+          <section className={`music-panel ${musicOpen ? "" : "music-panel-hidden"}`} aria-label="Controles de música" aria-hidden={!musicOpen} {...(musicOpen ? {} : { inert: true })}>
             <div className="music-panel-content">
               <div className="music-panel-heading">
                 <span className="music-live-dot" />

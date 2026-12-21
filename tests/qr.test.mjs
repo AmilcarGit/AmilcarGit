@@ -151,3 +151,12 @@ test("Spotify y YouTube pausan la música de la página y solo usan reproductore
   assert.match(read("app/api/yt/route.ts"), /\/yts\?q=/);
   assert.doesNotMatch(read("components/YoutubeMini.tsx") + read("app/api/yt/route.ts"), /dangerouslySetInnerHTML|download|api\/youtube|\.mp[34]|ytdl/i);
 });
+
+test("al cerrar el círculo de música el panel sigue montado para no cortar Spotify/YouTube", () => {
+  const page = readFileSync(new URL("../app/inicio/page.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(page, /musicOpen \|\| musicMounted/);
+  assert.match(page, /music-panel-hidden/);
+  assert.match(css, /\.music-panel-hidden\{[^}]*visibility:hidden/);
+  assert.doesNotMatch(css.match(/\.music-panel-hidden\{[^}]*\}/)[0], /display:none/);
+});
