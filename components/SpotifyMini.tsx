@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import SpotifyHelp from "@/components/SpotifyHelp";
+import { TRENDING_CHIPS, TRENDING_QUERY } from "@/data/trending";
 import { onPageAudioPlay, pausePageAudio } from "@/lib/audio";
 import { embedUrl, spotifyUrl, type SpotifyTrack } from "@/lib/spotify";
 
@@ -11,15 +12,24 @@ export default function SpotifyMini() {
   const [tracks, setTracks] = useState<SpotifyTrack[]>([]);
   const [current, setCurrent] = useState<SpotifyTrack | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "empty" | "error" | "offline">("idle");
+  const [trending, setTrending] = useState<SpotifyTrack[]>([]);
   const controller = useRef<AbortController | null>(null);
 
   useEffect(() => () => controller.current?.abort(), []);
+  // "Éxitos del momento": se cargan solos al abrir la pestaña y desaparecen en cuanto la persona escribe.
+  useEffect(() => {
+    if (!navigator.onLine) return;
+    const ctl = new AbortController();
+    fetch(`/api/spotify?q=${encodeURIComponent(TRENDING_QUERY)}`, { signal: ctl.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { tracks?: SpotifyTrack[] } | null) => setTrending(data?.tracks ?? []))
+      .catch(() => {});
+    return () => ctl.abort();
+  }, []);
   // Si vuelve a sonar la música de la página, se quita el reproductor para que no se mezclen.
   useEffect(() => onPageAudioPlay(() => setCurrent(null)), []);
 
-  const search = async (event: FormEvent) => {
-    event.preventDefault();
-    const text = query.trim();
+  const run = async (text: string) => {
     if (text.length < 2) return;
     if (!navigator.onLine) {
       setStatus("offline");
@@ -40,8 +50,24 @@ export default function SpotifyMini() {
       if (!(error instanceof DOMException && error.name === "AbortError")) setStatus("error");
     }
   };
+  const search = (event: FormEvent) => {
+    event.preventDefault();
+    void run(query.trim());
+  };
+
 
   const messages = { loading: "Buscando…", empty: "No encontré nada con ese nombre.", error: "La búsqueda no está disponible ahora.", offline: "Necesitas internet para buscar." } as const;
+
+  const trendingOn = !query.trim() && tracks.length === 0;
+  const shown = tracks.length > 0 ? tracks : trendingOn ? trending : [];
+  const chips = trendingOn && (
+    <div className="trend-chips" aria-label="Lo más buscado">
+      <span>LO MÁS BUSCADO</span>
+      {TRENDING_CHIPS.map((chip) => (
+        <button key={chip} type="button" onClick={() => { setQuery(chip); void run(chip); }}>{chip}</button>
+      ))}
+    </div>
+  );
 
   return (
     <div className="spotify-mini">
@@ -49,6 +75,7 @@ export default function SpotifyMini() {
         <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Canción o artista en Spotify" maxLength={80} enterKeyHint="search" aria-label="Buscar en Spotify" />
         <button type="submit" disabled={status === "loading"} aria-label="Buscar">⌕</button>
       </form>
+      {chips}
       {status !== "idle" && <p className="music-search-status" role="status">{messages[status]}</p>}
 
       {current && embedUrl(current.id) && (
@@ -58,9 +85,10 @@ export default function SpotifyMini() {
         </div>
       )}
 
-      {tracks.length > 0 && (
+      {trendingOn && trending.length > 0 && <p className="trend-title">ÉXITOS DEL MOMENTO</p>}
+      {shown.length > 0 && (
         <ul className="music-results">
-          {tracks.map((track) => (
+          {shown.map((track) => (
             <li key={track.id}>
               <button type="button" className={current?.id === track.id ? "is-current" : undefined} onClick={() => { pausePageAudio(); setCurrent(track); }}>
                 {track.cover ? <img src={track.cover} alt="" width={36} height={36} loading="lazy" /> : <span className="music-results-noart" aria-hidden="true">♪</span>}

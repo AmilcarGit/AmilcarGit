@@ -719,3 +719,9 @@ button,a{-webkit-tap-highlight-color:transparent}
 .spotify-help a{color:#8be8ed}.spotify-help p{margin:0;padding:2px 12px 10px;color:#9fb0c3;font-size:11px}
 .music-source button{font-size:8px;letter-spacing:.06em}
 .spotify-mini-note a{color:#8be8ed}
+.trend-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 4px}
+.trend-chips span,.trend-title{color:#9cefff;font:600 8.5px 'DM Mono',monospace;letter-spacing:.14em}
+.trend-chips span{flex-basis:100%}
+.trend-title{margin:10px 0 4px}
+.trend-chips button{padding:6px 11px;border:1px solid #8be8ed55;border-radius:999px;background:#8be8ed12;color:#e6fbff;font-size:11.5px;cursor:pointer;transition:background .2s,transform .2s}
+.trend-chips button:hover{background:#8be8ed33}.trend-chips button:active{transform:scale(.95)}

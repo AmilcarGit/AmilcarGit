@@ -193,3 +193,15 @@ test("sin internet: se guardan todas las piezas diferidas y un fallo de red no b
   }
   assert.match(read("components/ServiceWorkerRegister.tsx"), /if \(!navigator\.onLine\) return;/);
 });
+
+test("Spotify y YouTube muestran 'lo más buscado' y se quitan al escribir", () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  assert.match(read("data/trending.ts"), /TRENDING_CHIPS/);
+  for (const f of ["components/SpotifyMini.tsx", "components/SpotifyPanel.tsx", "components/YoutubeMini.tsx"]) {
+    const code = read(f);
+    assert.match(code, /TRENDING_CHIPS/, f);
+    assert.match(code, /const trendingOn = !query\.trim\(\)/, f); // desaparece en cuanto hay texto
+    assert.match(code, /LO MÁS BUSCADO/, f);
+    assert.equal((code.match(/\{chips\}/g) || []).length, 1, `${f} no debe repetir los botones`);
+  }
+});

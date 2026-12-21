@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { TRENDING_CHIPS, TRENDING_QUERY } from "@/data/trending";
 import { onPageAudioPlay, pausePageAudio } from "@/lib/audio";
 import { embedUrl, watchUrl, type YoutubeVideo } from "@/lib/youtube";
 
@@ -10,15 +11,24 @@ export default function YoutubeMini() {
   const [videos, setVideos] = useState<YoutubeVideo[]>([]);
   const [current, setCurrent] = useState<YoutubeVideo | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "empty" | "error" | "offline">("idle");
+  const [trending, setTrending] = useState<YoutubeVideo[]>([]);
   const controller = useRef<AbortController | null>(null);
 
   useEffect(() => () => controller.current?.abort(), []);
+  // "Éxitos del momento": se cargan solos al abrir la pestaña y desaparecen en cuanto la persona escribe.
+  useEffect(() => {
+    if (!navigator.onLine) return;
+    const ctl = new AbortController();
+    fetch(`/api/yt?q=${encodeURIComponent(TRENDING_QUERY)}`, { signal: ctl.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { videos?: YoutubeVideo[] } | null) => setTrending(data?.videos ?? []))
+      .catch(() => {});
+    return () => ctl.abort();
+  }, []);
   // Si vuelve a sonar la música de la página, se quita el reproductor para que no se mezclen.
   useEffect(() => onPageAudioPlay(() => setCurrent(null)), []);
 
-  const search = async (event: FormEvent) => {
-    event.preventDefault();
-    const text = query.trim();
+  const run = async (text: string) => {
     if (text.length < 2) return;
     if (!navigator.onLine) {
       setStatus("offline");
@@ -39,6 +49,11 @@ export default function YoutubeMini() {
       if (!(error instanceof DOMException && error.name === "AbortError")) setStatus("error");
     }
   };
+  const search = (event: FormEvent) => {
+    event.preventDefault();
+    void run(query.trim());
+  };
+
 
   const play = (video: YoutubeVideo) => {
     pausePageAudio();
@@ -47,12 +62,24 @@ export default function YoutubeMini() {
 
   const messages = { loading: "Buscando…", empty: "No encontré nada con ese nombre.", error: "La búsqueda no está disponible ahora.", offline: "Necesitas internet para buscar." } as const;
 
+  const trendingOn = !query.trim() && videos.length === 0;
+  const shown = videos.length > 0 ? videos : trendingOn ? trending : [];
+  const chips = trendingOn && (
+    <div className="trend-chips" aria-label="Lo más buscado">
+      <span>LO MÁS BUSCADO</span>
+      {TRENDING_CHIPS.map((chip) => (
+        <button key={chip} type="button" onClick={() => { setQuery(chip); void run(chip); }}>{chip}</button>
+      ))}
+    </div>
+  );
+
   return (
     <div className="spotify-mini">
       <form className="music-search-form" onSubmit={search}>
         <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Canción o artista en YouTube" maxLength={80} enterKeyHint="search" aria-label="Buscar en YouTube" />
         <button type="submit" disabled={status === "loading"} aria-label="Buscar">⌕</button>
       </form>
+      {chips}
       {status !== "idle" && <p className="music-search-status" role="status">{messages[status]}</p>}
 
       {current && embedUrl(current.id) && (
@@ -62,9 +89,10 @@ export default function YoutubeMini() {
         </div>
       )}
 
-      {videos.length > 0 && (
+      {trendingOn && trending.length > 0 && <p className="trend-title">ÉXITOS DEL MOMENTO</p>}
+      {shown.length > 0 && (
         <ul className="music-results">
-          {videos.map((video) => (
+          {shown.map((video) => (
             <li key={video.id}>
               <button type="button" className={current?.id === video.id ? "is-current" : undefined} onClick={() => play(video)}>
                 <img src={video.thumb} alt="" width={48} height={36} loading="lazy" referrerPolicy="no-referrer" />
