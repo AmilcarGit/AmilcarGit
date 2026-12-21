@@ -243,3 +243,15 @@ test("YouTube: solo ids válidos, miniatura armada por nosotros y reproductor of
   assert.deepEqual(normalizeVideos("basura"), []);
   assert.equal(cleanQuery(" a \n b "), "a b");
 });
+
+test("YouTube: entiende la respuesta real del servicio (title, author, timestamp) y también la antigua", { skip: yt.skip }, async () => {
+  const { normalizeVideos } = await import(yt.url);
+  const real = { status: true, service: "Zorvyn API", data: [
+    { type: "video", videoId: "mvYoQpLWXFo", url: "https://youtube.com/watch?v=mvYoQpLWXFo", title: "Daft Punk - Get Lucky ft. Pharrell Williams", image: "x", thumbnail: "x", seconds: 251, timestamp: "4:11", duration: { seconds: 251, timestamp: "4:11" }, ago: "13y ago", views: 43, author: { name: "BruuMusic", url: "u" } },
+    { type: "channel", videoId: "AAAAAAAAAAA", title: "No es video" },
+  ] };
+  const list = normalizeVideos(real);
+  assert.deepEqual(list, [{ id: "mvYoQpLWXFo", title: "Daft Punk - Get Lucky ft. Pharrell Williams", channel: "BruuMusic", duration: "4:11", thumb: "https://i.ytimg.com/vi/mvYoQpLWXFo/mqdefault.jpg" }]);
+  assert.equal(normalizeVideos([{ titulo: "Viejo", videoId: "Cr8K88UcO0s", canal: "Bad Bunny", duracion: "4:51" }])[0].channel, "Bad Bunny");
+  assert.equal(normalizeVideos({ data: [{ title: "T", id: "Cr8K88UcO0s", duration: { timestamp: "1:02:03" } }] })[0].duration, "1:02:03");
+});
