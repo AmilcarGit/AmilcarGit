@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { onPageAudioPlay, pausePageAudio } from "@/lib/audio";
 import { embedUrl, spotifyUrl, type SpotifyTrack } from "@/lib/spotify";
 
 // Versión pequeña del buscador de Spotify para el panel del círculo de música (solo escuchar).
@@ -12,6 +13,8 @@ export default function SpotifyMini() {
   const controller = useRef<AbortController | null>(null);
 
   useEffect(() => () => controller.current?.abort(), []);
+  // Si vuelve a sonar la música de la página, se quita el reproductor para que no se mezclen.
+  useEffect(() => onPageAudioPlay(() => setCurrent(null)), []);
 
   const search = async (event: FormEvent) => {
     event.preventDefault();
@@ -58,7 +61,7 @@ export default function SpotifyMini() {
         <ul className="music-results">
           {tracks.map((track) => (
             <li key={track.id}>
-              <button type="button" className={current?.id === track.id ? "is-current" : undefined} onClick={() => setCurrent(track)}>
+              <button type="button" className={current?.id === track.id ? "is-current" : undefined} onClick={() => { pausePageAudio(); setCurrent(track); }}>
                 {track.cover ? <img src={track.cover} alt="" width={36} height={36} loading="lazy" /> : <span className="music-results-noart" aria-hidden="true">♪</span>}
                 <span className="music-results-text"><strong>{track.title}</strong><small>{track.artist}</small></span>
                 {track.duration && <time>{track.duration}</time>}
@@ -67,7 +70,7 @@ export default function SpotifyMini() {
           ))}
         </ul>
       )}
-      <p className="spotify-mini-note">Sin sesión de Spotify suenan 30 s. Pausa antes la música de la página.</p>
+      <p className="spotify-mini-note">Sin sesión de Spotify suenan 30 s. La música de la página se pausa sola.</p>
     </div>
   );
 }

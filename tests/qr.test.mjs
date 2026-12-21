@@ -139,3 +139,15 @@ test("el círculo de música permite buscar en Spotify (solo escuchar)", () => {
   assert.match(mini, /\/api\/spotify\?q=/);
   assert.doesNotMatch(mini, /dangerouslySetInnerHTML|download|zorvyn/i);
 });
+
+test("Spotify y YouTube pausan la música de la página y solo usan reproductores oficiales", () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  for (const f of ["components/SpotifyMini.tsx", "components/SpotifyPanel.tsx", "components/YoutubeMini.tsx"]) {
+    const code = read(f);
+    assert.match(code, /pausePageAudio/, `${f} debe pausar la música de la página`);
+    assert.match(code, /onPageAudioPlay/, `${f} debe quitarse si vuelve a sonar la página`);
+  }
+  assert.match(read("components/MusicSearch.tsx"), /YoutubeMini/);
+  assert.match(read("app/api/yt/route.ts"), /\/yts\?q=/);
+  assert.doesNotMatch(read("components/YoutubeMini.tsx") + read("app/api/yt/route.ts"), /dangerouslySetInnerHTML|download|api\/youtube|\.mp[34]|ytdl/i);
+});

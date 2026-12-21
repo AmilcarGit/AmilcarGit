@@ -707,3 +707,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .spotify-mini-player iframe{display:block;border:0;border-radius:12px;background:#121212}
 .spotify-mini-player a{align-self:flex-end;color:#8ef5c4;font:600 8.5px 'DM Mono',monospace;letter-spacing:.12em;text-decoration:none}
 .spotify-mini-note{margin:10px 0 0;color:#8795a8;font-size:10.5px;line-height:1.4}
+.yt-mini-player{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.yt-mini-player iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+.yt-mini-player a{align-self:flex-end;color:#ffb3b3;font:600 8.5px 'DM Mono',monospace;letter-spacing:.12em;text-decoration:none}
+.music-results img[width="48"]{object-fit:cover;border-radius:6px}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { onPageAudioPlay, pausePageAudio } from "@/lib/audio";
 import { embedUrl, spotifyUrl, type SpotifyTrack } from "@/lib/spotify";
 
 // Buscar y escuchar con el reproductor oficial de Spotify. Aquí no se descarga nada.
@@ -12,6 +13,8 @@ export default function SpotifyPanel({ onClose }: { onClose: () => void }) {
   const controller = useRef<AbortController | null>(null);
 
   useEffect(() => () => controller.current?.abort(), []);
+  // Si vuelve a sonar la música de la página, se quita el reproductor para que no se mezclen.
+  useEffect(() => onPageAudioPlay(() => setCurrent(null)), []);
 
   const search = async (event: FormEvent) => {
     event.preventDefault();
@@ -62,7 +65,7 @@ export default function SpotifyPanel({ onClose }: { onClose: () => void }) {
         {state === "error" && <p className="spotify-msg">La búsqueda no está disponible ahora. Inténtalo en un rato.</p>}
         {state === "offline" && <p className="spotify-msg">Sin internet no se puede buscar 📶</p>}
         {tracks.map((track) => (
-          <button key={track.id} type="button" className={`spotify-item ${current?.id === track.id ? "is-on" : ""}`} onClick={() => setCurrent(track)}>
+          <button key={track.id} type="button" className={`spotify-item ${current?.id === track.id ? "is-on" : ""}`} onClick={() => { pausePageAudio(); setCurrent(track); }}>
             {track.cover ? <img src={track.cover} alt="" width={48} height={48} loading="lazy" /> : <span className="spotify-nocover" aria-hidden="true">♪</span>}
             <span><strong>{track.title}</strong><small>{track.artist}{track.duration ? ` · ${track.duration}` : ""}</small></span>
             <b aria-hidden="true">{current?.id === track.id ? "▶" : "›"}</b>
@@ -70,7 +73,7 @@ export default function SpotifyPanel({ onClose }: { onClose: () => void }) {
         ))}
         {tracks.length === 0 && state === "idle" && <p className="spotify-msg">Busca una canción y escúchala aquí mismo con el reproductor oficial de Spotify.</p>}
       </div>
-      <p className="chat-note">Sin iniciar sesión en Spotify suenan fragmentos de 30 segundos; con tu cuenta en el navegador suena completa. Si tienes música de la página sonando, pausa primero el círculo de música.</p>
+      <p className="chat-note">Sin iniciar sesión en Spotify suenan fragmentos de 30 segundos; con tu cuenta en el navegador suena completa. La música de la página se pausa sola al elegir una canción.</p>
     </div>
   );
 }

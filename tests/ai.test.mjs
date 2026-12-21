@@ -216,3 +216,30 @@ test("Spotify: solo se aceptan enlaces de canciones válidos y nada se descarga"
   assert.equal(cleanQuery("  hola \n  mundo "), "hola mundo");
   assert.equal(cleanQuery(5), "");
 });
+
+const yt = loadFile("youtube");
+
+test("YouTube: solo ids válidos, miniatura armada por nosotros y reproductor oficial", { skip: yt.skip }, async () => {
+  const { normalizeVideos, embedUrl, watchUrl, thumbUrl, isVideoId, cleanQuery } = await import(yt.url);
+  assert.equal(isVideoId("Cr8K88UcO0s"), true);
+  assert.equal(isVideoId("corto"), false);
+  assert.equal(isVideoId('x"><script>alert(1)</sc'), false);
+  assert.match(embedUrl("Cr8K88UcO0s"), /^https:\/\/www\.youtube-nocookie\.com\/embed\/Cr8K88UcO0s\?/);
+  assert.equal(embedUrl("malo"), "");
+  assert.equal(watchUrl("Cr8K88UcO0s"), "https://www.youtube.com/watch?v=Cr8K88UcO0s");
+  assert.equal(thumbUrl("Cr8K88UcO0s"), "https://i.ytimg.com/vi/Cr8K88UcO0s/mqdefault.jpg");
+  const list = normalizeVideos([
+    { titulo: "Tití Me Preguntó", videoId: "Cr8K88UcO0s", canal: "Bad Bunny", duracion: "4:51", miniatura: "javascript:alert(1)" },
+    { titulo: "Repetido", videoId: "Cr8K88UcO0s" },
+    { titulo: "Sin id", videoId: "x" },
+    { titulo: "Larga", videoId: "KU5V5WZVcVE", duracion: "1:02:03" },
+    { titulo: "Duración rara", videoId: "G6FuWd4wNd8", duracion: "<b>" },
+    null,
+  ]);
+  assert.equal(list.length, 3);
+  assert.deepEqual(list[0], { id: "Cr8K88UcO0s", title: "Tití Me Preguntó", channel: "Bad Bunny", duration: "4:51", thumb: "https://i.ytimg.com/vi/Cr8K88UcO0s/mqdefault.jpg" });
+  assert.equal(list[1].duration, "1:02:03");
+  assert.equal(list[2].duration, "");
+  assert.deepEqual(normalizeVideos("basura"), []);
+  assert.equal(cleanQuery(" a \n b "), "a b");
+});

@@ -28,3 +28,16 @@ export function playTrack(src: string, options?: { loop?: boolean }) {
     // El navegador puede exigir una interacción; el botón de música permite iniciarla.
   });
 }
+
+// Cuando suena un reproductor externo (Spotify o YouTube incrustado), la música de la página se pausa
+// para que no se mezclen. Y si la música de la página vuelve a sonar, el reproductor externo se quita.
+export function pausePageAudio() {
+  if (typeof document !== "undefined") getWelcomeAudio()?.pause();
+}
+
+export function onPageAudioPlay(callback: () => void): () => void {
+  const audio = typeof document !== "undefined" ? getWelcomeAudio() : null;
+  if (!audio) return () => {};
+  audio.addEventListener("play", callback);
+  return () => audio.removeEventListener("play", callback);
+}

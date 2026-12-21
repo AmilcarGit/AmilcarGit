@@ -13,13 +13,14 @@ import {
 import type { MusicTrack } from "@/lib/audius";
 
 const SpotifyMini = dynamic(() => import("@/components/SpotifyMini"));
+const YoutubeMini = dynamic(() => import("@/components/YoutubeMini"));
 
 type Status = "idle" | "loading" | "empty" | "error" | "offline";
 
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 export default function MusicSearch() {
-  const [source, setSource] = useState<"audius" | "spotify">("audius");
+  const [source, setSource] = useState<"audius" | "spotify" | "youtube">("audius");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [snapshot, setSnapshot] = useState(getMusicState());
@@ -65,8 +66,9 @@ export default function MusicSearch() {
       <div className="music-source" role="radiogroup" aria-label="Dónde buscar">
         <button type="button" role="radio" aria-checked={source === "audius"} className={source === "audius" ? "is-on" : undefined} onClick={() => setSource("audius")}>EN LA PÁGINA</button>
         <button type="button" role="radio" aria-checked={source === "spotify"} className={source === "spotify" ? "is-on" : undefined} onClick={() => setSource("spotify")}>SPOTIFY</button>
+        <button type="button" role="radio" aria-checked={source === "youtube"} className={source === "youtube" ? "is-on" : undefined} onClick={() => setSource("youtube")}>YOUTUBE</button>
       </div>
-      {source === "spotify" ? <SpotifyMini /> : (
+      {source === "spotify" ? <SpotifyMini /> : source === "youtube" ? <YoutubeMini /> : (
         <>
       <form className="music-search-form" onSubmit={search}>
         <input
