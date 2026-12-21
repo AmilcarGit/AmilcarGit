@@ -170,3 +170,12 @@ test("hay guía para iniciar sesión en Spotify y YouTube tiene su pestaña en e
   assert.match(read("components/MenuDrawer.tsx"), /YoutubePanel/);
   assert.match(read("app/inicio/page.tsx"), /onOpenYoutube/);
 });
+
+test("Jamendo: la clave solo vive en el servidor y la pestaña está en el círculo de música", () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  const route = read("app/api/jamendo/route.ts");
+  assert.match(route, /process\.env\.JAMENDO_CLIENT_ID/);
+  assert.doesNotMatch(read("components/JamendoMini.tsx") + read("lib/jamendo.ts"), /[0-9a-f]{32}|JAMENDO_CLIENT_ID/);
+  assert.match(read("components/MusicSearch.tsx"), /JamendoMini/);
+  assert.match(read("components/JamendoMini.tsx"), /\/api\/jamendo\?q=/);
+});

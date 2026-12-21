@@ -701,7 +701,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .spotify-item small{overflow:hidden;color:#9fb0c3;font:500 10px 'DM Mono',monospace;text-overflow:ellipsis;white-space:nowrap}
 .spotify-item b{color:#8ef5c4}
 .music-source{display:flex;gap:6px;margin:0 0 10px}
-.music-source button{flex:1;padding:7px 6px;border:1px solid #8be8ed44;border-radius:999px;background:transparent;color:#b7c7d7;font:600 9px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
+.music-source button{flex:1;padding:7px 3px;border:1px solid #8be8ed44;border-radius:999px;background:transparent;color:#b7c7d7;font:600 9px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
 .music-source button.is-on{border-color:transparent;background:linear-gradient(100deg,#75e6ee,#b8a6ff);color:#05070f}
 .spotify-mini-player{margin-top:10px;display:flex;flex-direction:column;gap:5px}
 .spotify-mini-player iframe{display:block;border:0;border-radius:12px;background:#121212}
@@ -717,3 +717,5 @@ button,a{-webkit-tap-highlight-color:transparent}
 .spotify-help summary{padding:9px 12px;color:#8ef5c4;font:600 9.5px 'DM Mono',monospace;letter-spacing:.12em;cursor:pointer}
 .spotify-help ol{margin:0;padding:0 14px 4px 30px}.spotify-help li{margin:5px 0}
 .spotify-help a{color:#8be8ed}.spotify-help p{margin:0;padding:2px 12px 10px;color:#9fb0c3;font-size:11px}
+.music-source button{font-size:8px;letter-spacing:.06em}
+.spotify-mini-note a{color:#8be8ed}

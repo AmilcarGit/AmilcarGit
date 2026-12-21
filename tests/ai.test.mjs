@@ -255,3 +255,28 @@ test("YouTube: entiende la respuesta real del servicio (title, author, timestamp
   assert.equal(normalizeVideos([{ titulo: "Viejo", videoId: "Cr8K88UcO0s", canal: "Bad Bunny", duracion: "4:51" }])[0].channel, "Bad Bunny");
   assert.equal(normalizeVideos({ data: [{ title: "T", id: "Cr8K88UcO0s", duration: { timestamp: "1:02:03" } }] })[0].duration, "1:02:03");
 });
+
+const jam = loadFile("jamendo");
+
+test("Jamendo: arma la búsqueda y solo acepta audio e imágenes de jamendo.com", { skip: jam.skip }, async () => {
+  const { buildSearchUrl, normalizeTracks, cleanQuery } = await import(jam.url);
+  const url = new URL(buildSearchUrl("daft punk", "abc123"));
+  assert.equal(url.origin + url.pathname, "https://api.jamendo.com/v3.0/tracks/");
+  assert.equal(url.searchParams.get("client_id"), "abc123");
+  assert.equal(url.searchParams.get("search"), "daft punk");
+  assert.equal(url.searchParams.get("audioformat"), "mp32");
+  const tracks = normalizeTracks({ headers: { status: "success" }, results: [
+    { id: "1204", name: "Canción", duration: 215, artist_name: "Artista", image: "https://usercontent.jamendo.com/?type=album&id=1", audio: "https://prod-1.storage.jamendo.com/?trackid=1204&format=mp31" },
+    { id: "1204", name: "Repetida", audio: "https://prod-1.storage.jamendo.com/x" },
+    { id: "9", name: "Audio ajeno", audio: "https://evil.example/a.mp3" },
+    { id: "x", name: "Id malo", audio: "https://prod-1.storage.jamendo.com/x" },
+    { id: "7", name: "Imagen ajena", duration: "oops", image: "javascript:alert(1)", audio: "https://prod-1.storage.jamendo.com/y" },
+    null,
+  ] });
+  assert.equal(tracks.length, 2);
+  assert.deepEqual(tracks[0], { id: "1204", title: "Canción", artist: "Artista", duration: 215, cover: "https://usercontent.jamendo.com/?type=album&id=1", audio: "https://prod-1.storage.jamendo.com/?trackid=1204&format=mp31", page: "https://www.jamendo.com/track/1204" });
+  assert.equal(tracks[1].cover, "");
+  assert.equal(tracks[1].duration, 0);
+  assert.deepEqual(normalizeTracks("basura"), []);
+  assert.equal(cleanQuery("  a \n b "), "a b");
+});
