@@ -17,7 +17,10 @@ export async function GET(request: Request) {
   try {
     const response = await fetch(buildSearchUrl(query, clientId), { cache: "no-store", signal: AbortSignal.timeout(9000) });
     if (!response.ok) throw new Error(`Jamendo respondió ${response.status}`);
-    const tracks = normalizeTracks(await response.json());
+    const data = (await response.json()) as { headers?: { status?: string; error_message?: string } };
+    // Jamendo responde 200 aunque la clave falle; el error viene dentro del JSON.
+    if (data.headers?.status === "failed") throw new Error(data.headers.error_message || "Jamendo devolvió un error");
+    const tracks = normalizeTracks(data);
     return NextResponse.json({ tracks }, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } });
   } catch (error) {
     console.error("jamendo falló:", error instanceof Error ? error.message : error);

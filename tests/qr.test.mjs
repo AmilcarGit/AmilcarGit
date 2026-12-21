@@ -179,3 +179,8 @@ test("Jamendo: la clave solo vive en el servidor y la pestaña está en el círc
   assert.match(read("components/MusicSearch.tsx"), /JamendoMini/);
   assert.match(read("components/JamendoMini.tsx"), /\/api\/jamendo\?q=/);
 });
+
+test("Jamendo: un error dentro del JSON (clave inválida) no se muestra como 'sin resultados'", () => {
+  const route = readFileSync(new URL("../app/api/jamendo/route.ts", import.meta.url), "utf8");
+  assert.match(route, /status === "failed"/);
+});
