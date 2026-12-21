@@ -3,9 +3,10 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import WallpaperGallery from "@/components/WallpaperGallery";
 import ChatPanel from "@/components/ChatPanel";
+import SpotifyPanel from "@/components/SpotifyPanel";
 
-export type Layer = null | "menu" | "wall" | "chat";
-type Props = { layer: Layer; onClose: () => void; onOpenWall: () => void; onOpenChat: () => void; onGo: (id: string) => void };
+export type Layer = null | "menu" | "wall" | "chat" | "spotify";
+type Props = { layer: Layer; onClose: () => void; onOpenWall: () => void; onOpenChat: () => void; onOpenSpotify: () => void; onGo: (id: string) => void };
 
 const stagger = (index: number) => ({ "--i": index }) as CSSProperties;
 
@@ -17,7 +18,7 @@ const items: { id: string; icon: string; label: string; hint: string }[] = [
 
 // Menú lateral (las 3 rayitas) y panel de fondos animados. Se dibujan dentro de la página (no en un portal)
 // para quedar por debajo del círculo de música y que la música se pueda controlar siempre.
-export default function MenuDrawer({ layer, onClose, onOpenWall, onOpenChat, onGo }: Props) {
+export default function MenuDrawer({ layer, onClose, onOpenWall, onOpenChat, onOpenSpotify, onGo }: Props) {
   const panelRef = useRef<HTMLElement>(null);
   const wallRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -28,6 +29,7 @@ export default function MenuDrawer({ layer, onClose, onOpenWall, onOpenChat, onG
   if (!layer) return null;
 
   if (layer === "chat") return <ChatPanel onClose={onClose} />;
+  if (layer === "spotify") return <SpotifyPanel onClose={onClose} />;
 
   if (layer === "wall") {
     return (
@@ -57,6 +59,13 @@ export default function MenuDrawer({ layer, onClose, onOpenWall, onOpenChat, onG
             </button>
           </li>
           <li style={stagger(1)}>
+            <button type="button" className="menu-item menu-item-hot" onClick={onOpenSpotify}>
+              <span className="menu-item-icon" aria-hidden="true">♫</span>
+              <span><strong>Spotify</strong><small>Busca y escucha canciones (sin descargar)</small></span>
+              <b aria-hidden="true">→</b>
+            </button>
+          </li>
+          <li style={stagger(2)}>
             <button type="button" className="menu-item menu-item-hot" onClick={onOpenWall}>
               <span className="menu-item-icon" aria-hidden="true">❖</span>
               <span><strong>Fotos y fondos animados</strong><small>Descárgalos para tu celular o PC</small></span>
@@ -64,7 +73,7 @@ export default function MenuDrawer({ layer, onClose, onOpenWall, onOpenChat, onG
             </button>
           </li>
           {items.map((item, index) => (
-            <li key={item.id} style={stagger(index + 2)}>
+            <li key={item.id} style={stagger(index + 3)}>
               <button type="button" className="menu-item" onClick={() => onGo(item.id)}>
                 <span className="menu-item-icon" aria-hidden="true">{item.icon}</span>
                 <span><strong>{item.label}</strong><small>{item.hint}</small></span>

@@ -683,3 +683,20 @@ button,a{-webkit-tap-highlight-color:transparent}
 .chat-form .chat-stop{background:linear-gradient(120deg,#ff6fae,#ff4d6d);color:#fff}
 @keyframes chat-mic-pulse{0%,100%{box-shadow:0 0 0 0 #ff4d6d99}50%{box-shadow:0 0 0 10px #ff4d6d00}}
 @media(prefers-reduced-motion:reduce){.chat-form .chat-mic.is-listening,.chat-followups button{animation:none!important;opacity:1!important}}
+
+/* Spotify (solo escuchar) */
+.spotify-form{padding-bottom:8px}
+.spotify-player{display:flex;flex-direction:column;gap:6px;padding-bottom:10px}
+.spotify-player iframe{display:block;border:0;border-radius:14px;background:#121212}
+.spotify-player a{align-self:flex-end;color:#8ef5c4;font:600 9px 'DM Mono',monospace;letter-spacing:.12em;text-decoration:none}
+.spotify-list{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding-bottom:6px}
+.spotify-msg{margin:6px 0;color:#9fb0c3;font-size:13px;line-height:1.5}
+.spotify-item{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff0d;color:#fff;text-align:left;cursor:pointer;transition:background .2s,transform .2s}
+.spotify-item:hover{background:#ffffff1c}.spotify-item:active{transform:scale(.98)}
+.spotify-item.is-on{border-color:#8ef5c4aa;background:#8ef5c41a}
+.spotify-item img,.spotify-nocover{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#0b1020}
+.spotify-nocover{display:grid;place-items:center;color:#8ef5c4}
+.spotify-item span:not(.spotify-nocover){flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.spotify-item strong{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+.spotify-item small{overflow:hidden;color:#9fb0c3;font:500 10px 'DM Mono',monospace;text-overflow:ellipsis;white-space:nowrap}
+.spotify-item b{color:#8ef5c4}

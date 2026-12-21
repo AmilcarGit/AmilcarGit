@@ -185,3 +185,34 @@ test("los modos cambian la forma de responder y el modo inválido se ignora", { 
   assert.equal(isModeId("profesora"), true);
   assert.equal(isModeId("hacker"), false);
 });
+
+const spot = loadFile("spotify");
+
+test("Spotify: solo se aceptan enlaces de canciones válidos y nada se descarga", { skip: spot.skip }, async () => {
+  const { normalizeTracks, trackId, embedUrl, spotifyUrl, cleanQuery } = await import(spot.url);
+  const id = "3sK8wGT43QFpWrvNQsrQya";
+  assert.equal(trackId(`https://open.spotify.com/track/${id}`), id);
+  assert.equal(trackId(`https://open.spotify.com/intl-es/track/${id}?si=x`), id);
+  assert.equal(trackId(`https://evil.com/track/${id}`), null);
+  assert.equal(trackId(`http://open.spotify.com/track/${id}`), null);
+  assert.equal(trackId("https://open.spotify.com/track/corto"), null);
+  assert.equal(embedUrl(id), `https://open.spotify.com/embed/track/${id}?theme=0`);
+  assert.equal(embedUrl('x"><script>'), "");
+  assert.equal(spotifyUrl("no valido"), "");
+  const tracks = normalizeTracks([
+    { title: "Bad Bunny - DtMF", duration: "3:57", thumbnail: "https://i.scdn.co/image/ab67616d0000b273bbd45c8d", preview: "https://audio.example/x.mp3", url: `https://open.spotify.com/track/${id}` },
+    { title: "Repetida", url: `https://open.spotify.com/track/${id}` },
+    { title: "Mala", thumbnail: "javascript:alert(1)", url: "https://open.spotify.com/track/5TFD2bmFKGhoCRbX61nXY5", duration: "<b>" },
+    { title: "Sin enlace", url: "https://otro.com/a" },
+    null,
+  ]);
+  assert.equal(tracks.length, 2);
+  assert.deepEqual(tracks[0], { id, title: "DtMF", artist: "Bad Bunny", duration: "3:57", cover: "https://i.scdn.co/image/ab67616d0000b273bbd45c8d" });
+  assert.equal(tracks[1].cover, "");
+  assert.equal(tracks[1].duration, "");
+  assert.equal("preview" in tracks[0], false);
+  assert.equal(normalizeTracks({ data: [{ title: "A - B", url: `https://open.spotify.com/track/${id}` }] }).length, 1);
+  assert.deepEqual(normalizeTracks("basura"), []);
+  assert.equal(cleanQuery("  hola \n  mundo "), "hola mundo");
+  assert.equal(cleanQuery(5), "");
+});

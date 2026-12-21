@@ -114,3 +114,17 @@ test("el chat de Yui guarda la conversación, se puede detener, usa voz y compar
   assert.match(panel, /rel="noopener noreferrer"/);
   assert.match(route, /isModeId\(body\.mode\)/);
 });
+
+test("Spotify está en el menú, usa el reproductor oficial y no hay rutas de descarga", () => {
+  const panel = readFileSync(new URL("../components/SpotifyPanel.tsx", import.meta.url), "utf8");
+  const route = readFileSync(new URL("../app/api/spotify/route.ts", import.meta.url), "utf8");
+  const menu = readFileSync(new URL("../components/MenuDrawer.tsx", import.meta.url), "utf8");
+  assert.match(menu, /SpotifyPanel/);
+  assert.match(menu, /"spotify"/);
+  assert.match(panel, /embedUrl\(/);
+  assert.match(panel, /rel="noopener noreferrer"/);
+  assert.doesNotMatch(panel + route, /dangerouslySetInnerHTML|download|\.mp3/i);
+  assert.doesNotMatch(panel, /zorvyn/i); // el navegador nunca habla con el servicio de terceros
+  assert.match(route, /spotify-search/);
+  assert.match(route, /createRateLimiter/);
+});
