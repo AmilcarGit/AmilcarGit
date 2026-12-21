@@ -86,6 +86,10 @@ export default function InicioPage() {
       void import("@/components/ProjectDetail");
       void import("@/components/MusicSearch");
       void import("@/components/MenuDrawer");
+      void import("@/components/QrCard");
+      void import("@/components/SpotifyMini");
+      void import("@/components/YoutubeMini");
+      void import("@/components/JamendoMini");
     }, 4000);
     return () => window.clearTimeout(timer);
   }, []);

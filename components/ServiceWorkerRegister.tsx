@@ -13,6 +13,8 @@ function useChunkRecovery() {
   useEffect(() => {
     const recover = async (message: unknown) => {
       if (!CHUNK_ERROR.test(String(message ?? ""))) return;
+      // Sin internet una pieza no baja porque no hay red, no porque esté vieja: no se borra nada guardado.
+      if (!navigator.onLine) return;
       try {
         if (sessionStorage.getItem("amilcargit-chunk-recovery") === "1") return;
         sessionStorage.setItem("amilcargit-chunk-recovery", "1");

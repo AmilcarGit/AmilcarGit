@@ -184,3 +184,12 @@ test("Jamendo: un error dentro del JSON (clave inválida) no se muestra como 'si
   const route = readFileSync(new URL("../app/api/jamendo/route.ts", import.meta.url), "utf8");
   assert.match(route, /status === "failed"/);
 });
+
+test("sin internet: se guardan todas las piezas diferidas y un fallo de red no borra lo guardado", () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  const page = read("app/inicio/page.tsx");
+  for (const name of ["ProjectDetail", "MusicSearch", "MenuDrawer", "QrCard", "SpotifyMini", "YoutubeMini", "JamendoMini"]) {
+    assert.match(page, new RegExp(`void import\\("@/components/${name}"\\)`), `falta precargar ${name}`);
+  }
+  assert.match(read("components/ServiceWorkerRegister.tsx"), /if \(!navigator\.onLine\) return;/);
+});
