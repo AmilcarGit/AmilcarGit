@@ -216,6 +216,8 @@ test("todos los recursos externos del código están en la lista offline", () =>
   ["app", "components"].forEach((dir) => walk(resolve(root, dir)));
   const missing = new Set();
   for (const file of files) {
+    // La portada para compartir (metadatos del layout) la lee WhatsApp/TikTok, no la página: no hace falta guardarla sin conexión.
+    if (file.endsWith(join("app", "layout.tsx"))) continue;
     for (const [url] of readFileSync(file, "utf8").matchAll(/https:\/\/(?:files\.catbox\.moe|www\.image2url\.com)\/[^"'\s)`]+/g)) {
       if (!listed.includes(url)) missing.add(url);
     }

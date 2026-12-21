@@ -205,3 +205,9 @@ test("Spotify y YouTube muestran 'lo más buscado' y se quitan al escribir", () 
     assert.equal((code.match(/\{chips\}/g) || []).length, 1, `${f} no debe repetir los botones`);
   }
 });
+
+test("la portada para compartir usa la imagen nueva en Open Graph y Twitter", () => {
+  const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
+  assert.equal((layout.match(/files\.catbox\.moe\/j5b33v\.png/g) || []).length, 2);
+  assert.doesNotMatch(layout, /kfdaqd/);
+});
