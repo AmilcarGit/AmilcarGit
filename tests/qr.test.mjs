@@ -160,3 +160,13 @@ test("al cerrar el círculo de música el panel sigue montado para no cortar Spo
   assert.match(css, /\.music-panel-hidden\{[^}]*visibility:hidden/);
   assert.doesNotMatch(css.match(/\.music-panel-hidden\{[^}]*\}/)[0], /display:none/);
 });
+
+test("hay guía para iniciar sesión en Spotify y YouTube tiene su pestaña en el menú", () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  assert.match(read("components/SpotifyHelp.tsx"), /Iniciar sesión/);
+  assert.match(read("components/SpotifyHelp.tsx"), /nunca se pide tu contraseña/);
+  assert.match(read("components/SpotifyMini.tsx"), /<SpotifyHelp \/>/);
+  assert.match(read("components/SpotifyPanel.tsx"), /<SpotifyHelp \/>/);
+  assert.match(read("components/MenuDrawer.tsx"), /YoutubePanel/);
+  assert.match(read("app/inicio/page.tsx"), /onOpenYoutube/);
+});

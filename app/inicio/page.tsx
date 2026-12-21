@@ -230,7 +230,7 @@ export default function InicioPage() {
 
       <QrCard />
 
-      {layer && <MenuDrawer layer={layer} onClose={closeLayer} onOpenWall={() => setLayer("wall")} onOpenChat={() => setLayer("chat")} onOpenSpotify={() => setLayer("spotify")} onGo={goTo} />}
+      {layer && <MenuDrawer layer={layer} onClose={closeLayer} onOpenWall={() => setLayer("wall")} onOpenChat={() => setLayer("chat")} onOpenSpotify={() => setLayer("spotify")} onOpenYoutube={() => setLayer("youtube")} onGo={goTo} />}
 
       {detailOpen && featuredProject && (
         <ProjectDetail project={featuredProject} video={PROJECT_DETAIL_VIDEO} onClose={() => setDetailOpen(false)} />

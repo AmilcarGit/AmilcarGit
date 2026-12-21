@@ -713,3 +713,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .music-results img[width="48"]{object-fit:cover;border-radius:6px}
 /* Cerrado, el panel sigue vivo (no se desmonta) para no cortar la música de Spotify/YouTube */
 .music-panel-hidden{position:absolute;right:0;bottom:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;visibility:hidden;animation:none}
+.spotify-help{margin:8px 0;border:1px solid #8ef5c455;border-radius:12px;background:#8ef5c410;font-size:12.5px;line-height:1.5;color:#dff;}
+.spotify-help summary{padding:9px 12px;color:#8ef5c4;font:600 9.5px 'DM Mono',monospace;letter-spacing:.12em;cursor:pointer}
+.spotify-help ol{margin:0;padding:0 14px 4px 30px}.spotify-help li{margin:5px 0}
+.spotify-help a{color:#8be8ed}.spotify-help p{margin:0;padding:2px 12px 10px;color:#9fb0c3;font-size:11px}

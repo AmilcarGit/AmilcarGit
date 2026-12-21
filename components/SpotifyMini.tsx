@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import SpotifyHelp from "@/components/SpotifyHelp";
 import { onPageAudioPlay, pausePageAudio } from "@/lib/audio";
 import { embedUrl, spotifyUrl, type SpotifyTrack } from "@/lib/spotify";
 
@@ -70,6 +71,7 @@ export default function SpotifyMini() {
           ))}
         </ul>
       )}
+      <SpotifyHelp />
       <p className="spotify-mini-note">Sin sesión de Spotify suenan 30 s. La música de la página se pausa sola.</p>
     </div>
   );

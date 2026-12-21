@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import SpotifyHelp from "@/components/SpotifyHelp";
 import { onPageAudioPlay, pausePageAudio } from "@/lib/audio";
 import { embedUrl, spotifyUrl, type SpotifyTrack } from "@/lib/spotify";
 
@@ -59,6 +60,7 @@ export default function SpotifyPanel({ onClose }: { onClose: () => void }) {
         </div>
       )}
 
+      <SpotifyHelp />
       <div className="spotify-list" aria-live="polite">
         {state === "loading" && <p className="spotify-msg">Buscando…</p>}
         {state === "empty" && <p className="spotify-msg">No encontré nada. Prueba con otro nombre 🎧</p>}
