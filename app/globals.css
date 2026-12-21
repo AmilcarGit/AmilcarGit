@@ -700,3 +700,10 @@ button,a{-webkit-tap-highlight-color:transparent}
 .spotify-item strong{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
 .spotify-item small{overflow:hidden;color:#9fb0c3;font:500 10px 'DM Mono',monospace;text-overflow:ellipsis;white-space:nowrap}
 .spotify-item b{color:#8ef5c4}
+.music-source{display:flex;gap:6px;margin:0 0 10px}
+.music-source button{flex:1;padding:7px 6px;border:1px solid #8be8ed44;border-radius:999px;background:transparent;color:#b7c7d7;font:600 9px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
+.music-source button.is-on{border-color:transparent;background:linear-gradient(100deg,#75e6ee,#b8a6ff);color:#05070f}
+.spotify-mini-player{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.spotify-mini-player iframe{display:block;border:0;border-radius:12px;background:#121212}
+.spotify-mini-player a{align-self:flex-end;color:#8ef5c4;font:600 8.5px 'DM Mono',monospace;letter-spacing:.12em;text-decoration:none}
+.spotify-mini-note{margin:10px 0 0;color:#8795a8;font-size:10.5px;line-height:1.4}

@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   backToPageTrack,
@@ -11,11 +12,14 @@ import {
 } from "@/lib/music-queue";
 import type { MusicTrack } from "@/lib/audius";
 
+const SpotifyMini = dynamic(() => import("@/components/SpotifyMini"));
+
 type Status = "idle" | "loading" | "empty" | "error" | "offline";
 
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 export default function MusicSearch() {
+  const [source, setSource] = useState<"audius" | "spotify">("audius");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [snapshot, setSnapshot] = useState(getMusicState());
@@ -58,6 +62,12 @@ export default function MusicSearch() {
   return (
     <div className="music-search">
       <p className="music-search-title">BUSCAR MÚSICA</p>
+      <div className="music-source" role="radiogroup" aria-label="Dónde buscar">
+        <button type="button" role="radio" aria-checked={source === "audius"} className={source === "audius" ? "is-on" : undefined} onClick={() => setSource("audius")}>EN LA PÁGINA</button>
+        <button type="button" role="radio" aria-checked={source === "spotify"} className={source === "spotify" ? "is-on" : undefined} onClick={() => setSource("spotify")}>SPOTIFY</button>
+      </div>
+      {source === "spotify" ? <SpotifyMini /> : (
+        <>
       <form className="music-search-form" onSubmit={search}>
         <input
           type="search"
@@ -101,6 +111,8 @@ export default function MusicSearch() {
             </li>
           ))}
         </ul>
+      )}
+        </>
       )}
     </div>
   );

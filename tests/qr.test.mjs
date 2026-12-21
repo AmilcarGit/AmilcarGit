@@ -128,3 +128,14 @@ test("Spotify está en el menú, usa el reproductor oficial y no hay rutas de de
   assert.match(route, /spotify-search/);
   assert.match(route, /createRateLimiter/);
 });
+
+test("el círculo de música permite buscar en Spotify (solo escuchar)", () => {
+  const search = readFileSync(new URL("../components/MusicSearch.tsx", import.meta.url), "utf8");
+  const mini = readFileSync(new URL("../components/SpotifyMini.tsx", import.meta.url), "utf8");
+  assert.match(search, /SpotifyMini/);
+  assert.match(search, /SPOTIFY/);
+  assert.match(search, /fetch\(`\/api\/music\/search/); // el buscador de la página sigue igual
+  assert.match(mini, /embedUrl\(/);
+  assert.match(mini, /\/api\/spotify\?q=/);
+  assert.doesNotMatch(mini, /dangerouslySetInnerHTML|download|zorvyn/i);
+});
