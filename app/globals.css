@@ -656,3 +656,30 @@ button,a{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){.chat-imgwait span,.chat-image img{animation:none!important}}
 
 .chat-rich em{color:#ffd9ec;font-style:italic}
+
+/* Chat de Yui: código con colores, tablas, enlaces, controles, modos, voz y sugerencias */
+.tok-comment{color:#6f8aa8;font-style:italic}.tok-string{color:#ffd28a}.tok-number{color:#ff9ec7}.tok-keyword{color:#9fd8ff;font-weight:600}
+.chat-table{margin:8px 0;overflow-x:auto;border:1px solid #8be8ed44;border-radius:12px}
+.chat-table table{width:100%;border-collapse:collapse;font-size:13px}
+.chat-table th,.chat-table td{padding:7px 10px;border-bottom:1px solid #ffffff1a;text-align:left;vertical-align:top}
+.chat-table th{background:#0b1020;color:#bff6ff;font:600 10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.chat-table tr:last-child td{border-bottom:0}
+.chat-rich a{color:#8be8ed;text-decoration:underline;text-underline-offset:3px;word-break:break-all}
+.chat-tools{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px}
+.chat-tools button,.chat-icon,.chat-imgnote button{padding:5px 10px;border:1px solid #ffffff30;border-radius:8px;background:transparent;color:#b9c6d6;font:600 9px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer;transition:background .2s,transform .2s}
+.chat-tools button:hover,.chat-icon:hover,.chat-imgnote button:hover{background:#ffffff1a}.chat-tools button:active,.chat-icon:active{transform:scale(.94)}
+.chat-tools .is-warn{border-color:#ffb84d;color:#ffd791;background:#ffb84d22}
+.chat-icon.is-on{background:#8be8ed;color:#05070f;border-color:#8be8ed}
+.chat-meta{flex-wrap:wrap}.chat-meta-user{justify-content:flex-end}.chat-meta-user .chat-icon{border-color:#ffffff66;color:#fff}
+.chat-imgnote{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px}.chat-imgnote small{margin:0}
+.chat-modes{display:flex;gap:6px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:none}.chat-modes::-webkit-scrollbar{display:none}
+.chat-modes button{flex:none;padding:7px 12px;border:1px solid #ffffff2e;border-radius:999px;background:#ffffff0d;color:#c9d6e6;font-size:12px;cursor:pointer;transition:background .2s,transform .2s}
+.chat-modes button.is-on{border-color:transparent;background:linear-gradient(120deg,#ff6fae,#9b7dff);color:#fff;box-shadow:0 0 18px #ff6fae55}
+.chat-followups{display:flex;flex-wrap:wrap;gap:8px}
+.chat-followups button{padding:8px 12px;border:1px solid #8be8ed66;border-radius:999px;background:#8be8ed14;color:#dffaff;font-size:12.5px;cursor:pointer;animation:yd-pop .4s calc(var(--i)*80ms) cubic-bezier(.2,1.5,.4,1) both;transition:background .2s,transform .2s}
+.chat-followups button:hover{background:#8be8ed33;transform:translateY(-2px)}
+.chat-form .chat-mic{width:48px;background:#ffffff12;border:1px solid #ffffff33;font-size:18px}
+.chat-form .chat-mic.is-listening{background:#ff4d6d;border-color:transparent;animation:chat-mic-pulse 1s ease-in-out infinite}
+.chat-form .chat-stop{background:linear-gradient(120deg,#ff6fae,#ff4d6d);color:#fff}
+@keyframes chat-mic-pulse{0%,100%{box-shadow:0 0 0 0 #ff4d6d99}50%{box-shadow:0 0 0 10px #ff4d6d00}}
+@media(prefers-reduced-motion:reduce){.chat-form .chat-mic.is-listening,.chat-followups button{animation:none!important;opacity:1!important}}

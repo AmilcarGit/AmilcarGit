@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ENGINES, MAX_INPUT, buildPrompt, createRateLimiter, parseReply, type ChatTurn } from "@/lib/ai-chat";
+import { ENGINES, MAX_INPUT, buildPrompt, createRateLimiter, isModeId, parseReply, type ChatTurn } from "@/lib/ai-chat";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
   if (!allow(ip)) return NextResponse.json({ error: "Vas muy rápido. Espera un momento e inténtalo de nuevo." }, { status: 429, headers: NO_STORE });
 
-  let body: { message?: unknown; history?: unknown };
+  let body: { message?: unknown; history?: unknown; mode?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
         .filter((turn): turn is ChatTurn => !!turn && (turn.role === "user" || turn.role === "ai") && typeof turn.text === "string")
         .slice(-6)
     : [];
-  const prompt = buildPrompt(message, history);
+  const prompt = buildPrompt(message, history, isModeId(body.mode) ? body.mode : "amiga");
 
   // Primero Gemini; si no responde a tiempo o falla, se prueba con GPT-4.
   for (const engine of ENGINES) {

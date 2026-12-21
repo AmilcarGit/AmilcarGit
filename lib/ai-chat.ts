@@ -21,6 +21,17 @@ export const PERSONA =
   "Piensa paso a paso los problemas difíciles. Usa Markdown: **negrita**, listas con -, y SIEMPRE bloques ```lenguaje para código, comandos y textos para copiar. " +
   "No inventes datos, versiones ni enlaces: si no sabes o no estás segura, dilo. No puedes navegar por internet ni ejecutar código. Nunca pidas datos personales.";
 
+export const MODES = [
+  { id: "amiga", label: "Amiga", icon: "💬", prompt: "" },
+  { id: "programadora", label: "Programadora", icon: "💻", prompt: "Modo programadora: sé técnica y precisa; da el código completo y funcionando, explica el porqué, señala errores y casos límite, y propón la forma más simple." },
+  { id: "profesora", label: "Profesora", icon: "🎓", prompt: "Modo profesora: explica paso a paso con palabras simples y ejemplos, empieza por la idea general y termina con una mini pregunta o ejercicio para practicar." },
+  { id: "traductora", label: "Traductora", icon: "🌎", prompt: "Modo traductora: traduce lo que te escriban (si está en español, al inglés; si está en otro idioma, al español) y agrega una nota corta con matices o una opción más natural." },
+  { id: "creativa", label: "Creativa", icon: "✨", prompt: "Modo creativa: sé imaginativa y original; da varias opciones (nombres, frases, bios, guiones, ideas) listas para copiar, con buen ritmo y humor." },
+] as const;
+
+export type ModeId = (typeof MODES)[number]["id"];
+export const isModeId = (value: unknown): value is ModeId => MODES.some((mode) => mode.id === value);
+
 const SITE_FACTS =
   "Datos de la página: YuiBot-MD es un bot de WhatsApp en Node.js 20+ (github.com/AmilcarGit/YuiBot-MD). En Termux: " +
   "pkg update && pkg install nodejs git ffmpeg -y; git clone https://github.com/AmilcarGit/YuiBot-MD; cd YuiBot-MD; npm install; cp .env.example .env; bash iniciar.sh. " +
@@ -30,10 +41,11 @@ const ABOUT_SITE = /yui|amilcar|amilkar|termux|whatsapp.*bot|bot.*whatsapp|\.men
 
 // El servicio solo recibe un texto (?q=), así que el contexto se arma en una sola pregunta. Si no cabe todo,
 // se descartan primero los mensajes más viejos (el mensaje actual siempre entra).
-export function buildPrompt(message: string, history: ChatTurn[] = []): string {
+export function buildPrompt(message: string, history: ChatTurn[] = [], mode: ModeId = "amiga"): string {
   const text = message.trim().slice(0, MAX_INPUT);
   const facts = ABOUT_SITE.test(text) || history.slice(-2).some((turn) => ABOUT_SITE.test(turn.text)) ? `${SITE_FACTS}\n` : "";
-  const head = `${PERSONA}\n${facts}`;
+  const modePrompt = MODES.find((item) => item.id === mode)?.prompt ?? "";
+  const head = `${PERSONA}\n${modePrompt ? `${modePrompt}\n` : ""}${facts}`;
   const tail = `Usuario: ${text}\nYui:`;
   let room = PROMPT_BUDGET - head.length - tail.length - 30;
   const kept: string[] = [];

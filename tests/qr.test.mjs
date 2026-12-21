@@ -102,3 +102,15 @@ test("menú de 3 rayitas: botón en el encabezado, panel dentro de la página (d
   assert.doesNotMatch(drawer, /createPortal/);
   assert.match(readFileSync(resolve(process.cwd(), "lib/use-back-close.ts"), "utf8"), /popstate/);
 });
+
+test("el chat de Yui guarda la conversación, se puede detener, usa voz y comparte sin insertar HTML", () => {
+  const panel = readFileSync(new URL("../components/ChatPanel.tsx", import.meta.url), "utf8");
+  const route = readFileSync(new URL("../app/api/ai/route.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(panel, /dangerouslySetInnerHTML/);
+  assert.doesNotMatch(panel, /zorvyn/i);
+  for (const piece of ["STORAGE_KEY", "localStorage", "AbortController", "SpeechRecognition", "speechSynthesis", "navigator.share", "whatsappUrl", "conversacion-yui.txt", "REGENERAR", "EDITAR", "highlight(", "chat-table", "followUps("]) {
+    assert.ok(panel.includes(piece), `falta ${piece} en ChatPanel`);
+  }
+  assert.match(panel, /rel="noopener noreferrer"/);
+  assert.match(route, /isModeId\(body\.mode\)/);
+});

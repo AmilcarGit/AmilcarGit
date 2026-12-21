@@ -125,3 +125,63 @@ test("el prompt respeta el tope de tamaño, quita primero lo más viejo y solo a
   assert.ok(buildPrompt("¿Cómo instalo YuiBot en Termux?").includes("YuiBot-MD es un bot"));
   assert.match(buildPrompt("hola"), /programaci[oó]n/);
 });
+
+const hl = loadFile("highlight");
+const tools = loadFile("chat-tools");
+
+test("el resaltado reconoce comentarios, textos, números y palabras clave según el lenguaje", { skip: hl.skip }, async () => {
+  const { highlight } = await import(hl.url);
+  const types = (code, lang) => highlight(code, lang).filter((t) => t.type !== "plain").map((t) => `${t.type}:${t.text}`);
+  assert.deepEqual(types('const a = "hola"; // nota\nreturn 42', "javascript"), ["keyword:const", 'string:"hola"', "comment:// nota", "keyword:return", "number:42"]);
+  assert.deepEqual(types("def f(): # hola\n  return None", "python"), ["keyword:def", "comment:# hola", "keyword:return", "keyword:None"]);
+  assert.deepEqual(types("git clone https://x.y # copia\nnpm install", "bash"), ["keyword:git", "comment:# copia", "keyword:npm"]);
+  assert.deepEqual(types('{"a": true, "n": 3}', "json"), ['string:"a"', "keyword:true", 'string:"n"', "number:3"]);
+  // Lo que no se reconoce o es enorme se deja como texto, y juntando los trozos siempre se recupera el código exacto.
+  assert.deepEqual(highlight("lo que sea", "brainfuck"), [{ type: "plain", text: "lo que sea" }]);
+  const sample = 'if (x) { y = `a${b}` } /* c */';
+  assert.equal(highlight(sample, "ts").map((t) => t.text).join(""), sample);
+  assert.equal(highlight("x".repeat(30000), "js").length, 1);
+});
+
+test("el Markdown lee tablas y enlaces (solo http/https) sin generar HTML", { skip: md.skip }, async () => {
+  const { parseBlocks, parseInline } = await import(md.url);
+  const blocks = parseBlocks("Mira:\n\n| Nombre | Edad |\n|---|---|\n| Ana | **20** |\n| Luis | 31 |\n\nFin");
+  assert.deepEqual(blocks.map((b) => b.type), ["text", "table", "text"]);
+  assert.equal(blocks[1].head.length, 2);
+  assert.equal(blocks[1].rows.length, 2);
+  assert.equal(blocks[1].rows[0][1][0].kind, "bold");
+  const links = parseInline("Ver [mi GitHub](https://github.com/AmilcarGit) o https://amilcargit-web.vercel.app.");
+  assert.deepEqual(links.filter((p) => p.kind === "link").map((p) => p.href), ["https://github.com/AmilcarGit", "https://amilcargit-web.vercel.app"]);
+  assert.equal(links.at(-1).text, "."); // el punto final no es parte del enlace
+  assert.equal(parseInline("[x](javascript:alert(1))").some((p) => p.kind === "link"), false);
+  // Una línea con | pero sin fila de separación no es tabla.
+  assert.equal(parseBlocks("| solo una línea |").some((b) => b.type === "table"), false);
+});
+
+test("sugerencias, lectura en voz alta, exportar y guardado de la conversación", { skip: tools.skip }, async () => {
+  const { followUps, speechText, transcript, whatsappUrl, sanitizeStored, MAX_STORED } = await import(tools.url);
+  assert.deepEqual(followUps("¡Hola! 😄"), []);
+  assert.ok(followUps("x".repeat(100) + "\n```js\nconst a = 1\n```" + "y".repeat(60)).includes("¿Cómo lo pruebo?"));
+  assert.ok(followUps("palabra ".repeat(120)).includes("Resúmelo en 3 líneas"));
+  const spoken = speechText("Mira **esto**:\n```js\nconsole.log(1)\n```\nMás en https://a.com/x y [mi sitio](https://b.com).");
+  assert.ok(!spoken.includes("console") && !spoken.includes("**") && !spoken.includes("https://") && spoken.includes("mi sitio") && spoken.includes("bloque de código"));
+  const text = transcript([{ id: 0, role: "ai", text: "bienvenida" }, { id: 1, role: "user", text: "hola" }, { id: 2, role: "ai", text: "", hadImage: true }]);
+  assert.ok(!text.includes("bienvenida") && text.includes("Tú: hola") && text.includes("Yui: (imagen creada)"));
+  assert.ok(whatsappUrl("a b").startsWith("https://wa.me/?text=a%20b"));
+  const stored = sanitizeStored([{ id: 1, role: "user", text: "ok" }, { id: "x", role: "user", text: "malo" }, { id: 2, role: "robot", text: "malo" }, null, { id: 3, role: "ai", text: "a".repeat(20000), error: "si" }]);
+  assert.equal(stored.length, 2);
+  assert.equal(stored[1].text.length, 12000);
+  assert.equal(stored[1].error, undefined);
+  assert.equal(sanitizeStored(Array.from({ length: 100 }, (_, i) => ({ id: i, role: "user", text: "t" }))).length, MAX_STORED);
+  assert.deepEqual(sanitizeStored("no es lista"), []);
+});
+
+test("los modos cambian la forma de responder y el modo inválido se ignora", { skip: loaded.skip }, async () => {
+  const { buildPrompt, isModeId, MODES } = await import(loaded.url);
+  assert.equal(MODES.length, 5);
+  assert.ok(buildPrompt("hola", [], "programadora").includes("Modo programadora"));
+  assert.ok(buildPrompt("hola", [], "traductora").includes("Modo traductora"));
+  assert.ok(!buildPrompt("hola").includes("Modo "));
+  assert.equal(isModeId("profesora"), true);
+  assert.equal(isModeId("hacker"), false);
+});
